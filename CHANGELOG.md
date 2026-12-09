@@ -7,6 +7,11 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.5.0] - 2026-12-09
+### Added
+- Sign-in page now offers clear "Join My Family's Cabin" and "Start a New Cabin" choices
+- People without an access code can request one from the sign-in or sign-up page; the request is emailed to the supervisor
+
 ## [2.4.8] - 2026-11-20
 ### Changed
 - Reduced background traffic to the database: the calendar no longer checks every minute for free selection to open, live updates pause while the tab is hidden, and newly uploaded photos are remembered by the browser

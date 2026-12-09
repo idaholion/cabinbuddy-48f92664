@@ -11,6 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useMultiOrganization } from "@/hooks/useMultiOrganization";
 import { useAccessCodes } from "@/hooks/useAccessCodes";
 import { supabase } from "@/integrations/supabase/client";
+import { RequestAccessCodeDialog } from "@/components/RequestAccessCodeDialog";
 
 const Signup = () => {
   const [email, setEmail] = useState("");
@@ -20,6 +21,7 @@ const Signup = () => {
   const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [organizationType, setOrganizationType] = useState("");
   const [organizationCode, setOrganizationCode] = useState("");
@@ -394,7 +396,10 @@ const Signup = () => {
                   required
                 />
                 <p className="text-sm text-muted-foreground">
-                  You need an access code to start a new organization
+                  You need an access code to start a new organization.{" "}
+                  <button type="button" className="text-primary hover:underline" onClick={() => setRequestOpen(true)}>
+                    Don't have one? Request a code
+                  </button>
                 </p>
               </div>
             )}
@@ -443,7 +448,10 @@ const Signup = () => {
                   className="uppercase"
                 />
                 <p className="text-sm text-muted-foreground">
-                  You need an access code to start a new organization
+                  You need an access code to start a new organization.{" "}
+                  <button type="button" className="text-primary hover:underline" onClick={() => setRequestOpen(true)}>
+                    Don't have one? Request a code
+                  </button>
                 </p>
               </div>
             )}
@@ -555,6 +563,7 @@ const Signup = () => {
           </form>
         </CardContent>
       </Card>
+      <RequestAccessCodeDialog open={requestOpen} onOpenChange={setRequestOpen} />
     </div>
   );
 };

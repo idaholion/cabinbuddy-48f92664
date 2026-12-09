@@ -1,0 +1,107 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Props {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [cabin, setCabin] = useState("");
+  const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+
+  const reset = () => {
+    setName(""); setEmail(""); setCabin(""); setNote(""); setSent(false); setError("");
+  };
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) reset();
+    onOpenChange(next);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (sending) return;
+    setSending(true);
+    setError("");
+    const description = [
+      `Name: ${name.trim()}`,
+      `Email: ${email.trim()}`,
+      `Cabin / organization: ${cabin.trim()}`,
+      note.trim() ? `Note: ${note.trim()}` : "",
+    ].filter(Boolean).join("\n");
+    const { data, error: fnError } = await supabase.functions.invoke("send-feedback-notification", {
+      body: {
+        feedback_id: "access-code-request",
+        type: "supervisor_request",
+        title: `Access code request: ${cabin.trim()}`,
+        description,
+        email: email.trim(),
+        page: "/login",
+      },
+    });
+    setSending(false);
+    if (fnError || (data as any)?.error) {
+      setError("We couldn't send your request. Please try again in a moment.");
+      return;
+    }
+    setSent(true);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Request an Access Code</DialogTitle>
+          <DialogDescription>
+            An access code lets you start a new cabin in CabinBuddy. Tell us a little about your cabin and we'll email you a code.
+          </DialogDescription>
+        </DialogHeader>
+        {sent ? (
+          <div className="text-center space-y-3 py-4">
+            <CheckCircle2 className="h-10 w-10 text-green-600 mx-auto" />
+            <p className="font-medium">Request sent!</p>
+            <p className="text-sm text-muted-foreground">
+              We'll review your details and email your access code to {email}.
+            </p>
+            <Button className="w-full" onClick={() => handleOpenChange(false)}>Close</Button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="space-y-1">
+              <Label htmlFor="req-name">Your name</Label>
+              <Input id="req-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="req-email">Email</Label>
+              <Input id="req-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={255} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="req-cabin">Cabin or organization name</Label>
+              <Input id="req-cabin" placeholder="e.g. Bear Lake Cabin" value={cabin} onChange={(e) => setCabin(e.target.value)} required maxLength={120} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="req-note">Anything else? (optional)</Label>
+              <Textarea id="req-note" placeholder="e.g. 5 families share our cabin each summer" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} />
+            </div>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button type="submit" className="w-full" disabled={sending}>
+              {sending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Sending...</> : "Send Request"}
+            </Button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};

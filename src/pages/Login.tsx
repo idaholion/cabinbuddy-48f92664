@@ -8,6 +8,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSetupState } from "@/hooks/useSetupState";
 import { PhoneInput } from "@/components/ui/phone-input";
+import { RequestAccessCodeDialog } from "@/components/RequestAccessCodeDialog";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -18,6 +19,7 @@ const Login = () => {
   const [resetMode, setResetMode] = useState(false);
   const [resetMethod, setResetMethod] = useState<'email' | 'phone'>('email');
   const [error, setError] = useState("");
+  const [requestOpen, setRequestOpen] = useState(false);
   const { signIn, resetPassword, resetPasswordWithPhone, user } = useAuth();
   const { getSetupRedirectPath } = useSetupState();
   const navigate = useNavigate();
@@ -250,16 +252,26 @@ const Login = () => {
             )}
             
             {!resetMode && (
-              <p className="text-center text-sm text-muted-foreground">
-                Don't have an account?{" "}
-                <Link to="/signup" className="text-primary hover:underline">
-                  Sign up
-                </Link>
-              </p>
+              <div className="space-y-2 border-t pt-4">
+                <p className="text-center text-sm text-muted-foreground">New to CabinBuddy?</p>
+                <Button asChild variant="outline" className="w-full">
+                  <Link to="/join">Join My Family's Cabin</Link>
+                </Button>
+                <Button asChild variant="outline" className="w-full">
+                  <Link to="/signup?mode=start">Start a New Cabin</Link>
+                </Button>
+                <p className="text-center text-xs text-muted-foreground">
+                  Starting a new cabin needs an access code.{" "}
+                  <button type="button" className="text-primary hover:underline" onClick={() => setRequestOpen(true)}>
+                    Request one
+                  </button>
+                </p>
+              </div>
             )}
           </form>
         </CardContent>
       </Card>
+      <RequestAccessCodeDialog open={requestOpen} onOpenChange={setRequestOpen} />
     </div>
   );
 };
