@@ -65,7 +65,7 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
         <DialogHeader>
           <DialogTitle>Request an Access Code</DialogTitle>
           <DialogDescription>
-            An access code lets you start a new cabin in CabinBuddy. Tell us a little about your cabin and we'll email you a code.
+            An access code lets you start a new cabin in CabinBuddy. Tell us a little about your cabin and CabinBuddy will email you a code.
           </DialogDescription>
         </DialogHeader>
         {sent ? (
@@ -73,7 +73,7 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
             <CheckCircle2 className="h-10 w-10 text-green-600 mx-auto" />
             <p className="font-medium">Request sent!</p>
             <p className="text-sm text-muted-foreground">
-              We'll review your details and email your access code to {email}.
+              CabinBuddy will review your details and email your access code to {email}.
             </p>
             <Button className="w-full" onClick={() => handleOpenChange(false)}>Close</Button>
           </div>
