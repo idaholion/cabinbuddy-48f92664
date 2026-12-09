@@ -1,5 +1,7 @@
 # Project conventions
 
+- Welcome and sign-in use the shared StartNewCabinDialog to choose existing-code sign-up or the existing request form; sharing the chooser keeps both entry points consistent without changing creation permissions.
+
 - Reservation billing adjustments live in the Financial Dashboard's Adjust Billing tab using organization-scoped query wrappers; the retired financial-admin-tools route redirects there to preserve old links.
 
 - Family directory printing uses a body-level print-only report of already-loaded organization members, with two-column flow and family-level page-break protection; this excludes navigation and account diagnostics without changing access or queries.

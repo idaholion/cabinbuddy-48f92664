@@ -8,7 +8,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSetupState } from "@/hooks/useSetupState";
 import { PhoneInput } from "@/components/ui/phone-input";
-import { RequestAccessCodeDialog } from "@/components/RequestAccessCodeDialog";
+import { StartNewCabinDialog } from "@/components/StartNewCabinDialog";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -19,7 +19,7 @@ const Login = () => {
   const [resetMode, setResetMode] = useState(false);
   const [resetMethod, setResetMethod] = useState<'email' | 'phone'>('email');
   const [error, setError] = useState("");
-  const [requestOpen, setRequestOpen] = useState(false);
+  const [startOpen, setStartOpen] = useState(false);
   const { signIn, resetPassword, resetPasswordWithPhone, user } = useAuth();
   const { getSetupRedirectPath } = useSetupState();
   const navigate = useNavigate();
@@ -257,21 +257,15 @@ const Login = () => {
                 <Button asChild variant="outline" className="w-full">
                   <Link to="/join">Join My Family's Cabin</Link>
                 </Button>
-                <Button asChild variant="outline" className="w-full">
-                  <Link to="/signup?mode=start">Start a New Cabin</Link>
+                <Button type="button" variant="outline" className="w-full" onClick={() => setStartOpen(true)}>
+                  Start a New Cabin
                 </Button>
-                <p className="text-center text-xs text-muted-foreground">
-                  Starting a new cabin needs an access code.{" "}
-                  <button type="button" className="text-primary hover:underline" onClick={() => setRequestOpen(true)}>
-                    Request one
-                  </button>
-                </p>
               </div>
             )}
           </form>
         </CardContent>
       </Card>
-      <RequestAccessCodeDialog open={requestOpen} onOpenChange={setRequestOpen} />
+      <StartNewCabinDialog open={startOpen} onOpenChange={setStartOpen} />
     </div>
   );
 };

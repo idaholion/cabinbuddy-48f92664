@@ -4,7 +4,7 @@ import { ArrowRight, X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { DefaultFeatureShowcase } from "@/components/DefaultFeatureShowcase";
-import { RequestAccessCodeDialog } from "@/components/RequestAccessCodeDialog";
+import { StartNewCabinDialog } from "@/components/StartNewCabinDialog";
 
 const Intro = () => {
   console.log('🚀 Intro component loaded - JavaScript is working');
@@ -13,7 +13,7 @@ const Intro = () => {
   const location = useLocation();
   const { user } = useAuth();
   const [showFeatures, setShowFeatures] = useState(false);
-  const [requestOpen, setRequestOpen] = useState(false);
+  const [startOpen, setStartOpen] = useState(false);
 
   // Debug logging
   console.log('🏠 Intro page loading:', {
@@ -63,7 +63,7 @@ const Intro = () => {
         <div className="absolute z-20 bottom-8 left-0 right-0 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
             <Button 
-              onClick={() => navigate("/signup?mode=start")}
+              onClick={() => setStartOpen(true)}
               size="lg" 
               variant="outline"
               className="bg-white text-black border-white hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
@@ -87,13 +87,6 @@ const Intro = () => {
               Sign In
             </Button>
           </div>
-          <p className="text-white text-sm mb-6 drop-shadow">
-            Starting a new cabin needs an access code.{" "}
-            <button type="button" onClick={() => setRequestOpen(true)} className="underline font-semibold hover:text-gray-200">
-              Request an Access Code
-            </button>
-          </p>
-          
           {/* Features CTA */}
           <Button 
             onClick={() => setShowFeatures(!showFeatures)}
@@ -137,7 +130,7 @@ const Intro = () => {
           </div>
         </div>
       )}
-      <RequestAccessCodeDialog open={requestOpen} onOpenChange={setRequestOpen} />
+      <StartNewCabinDialog open={startOpen} onOpenChange={setStartOpen} />
     </div>
   );
 };

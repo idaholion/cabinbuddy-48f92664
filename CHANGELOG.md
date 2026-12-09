@@ -7,6 +7,11 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.5.1] - 2026-12-09
+### Changed
+- Start a New Cabin now offers two clear choices: I Have a Code or Request an Access Code, on both the welcome screen and sign-in page
+- Existing sign-up and access-code requests are unchanged; no organization data or permissions changed
+
 ## [2.5.0] - 2026-12-09
 ### Added
 - Welcome screen and sign-in page now offer clear "Join My Family's Cabin" and "Start a New Cabin" choices
