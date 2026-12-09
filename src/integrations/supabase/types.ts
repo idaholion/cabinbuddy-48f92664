@@ -3811,6 +3811,7 @@ export type Database = {
       }
       create_organization_with_user_link: {
         Args: {
+          p_access_code?: string
           p_admin_email?: string
           p_admin_name?: string
           p_admin_phone?: string
