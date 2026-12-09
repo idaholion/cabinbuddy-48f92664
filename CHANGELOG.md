@@ -9,8 +9,8 @@ The newest version at the top is the one shown at the bottom of the side menu.
 
 ## [2.5.0] - 2026-12-09
 ### Added
-- Sign-in page now offers clear "Join My Family's Cabin" and "Start a New Cabin" choices
-- People without an access code can request one from the sign-in or sign-up page; the request is emailed to the supervisor
+- Welcome screen and sign-in page now offer clear "Join My Family's Cabin" and "Start a New Cabin" choices
+- People without an access code can request one from the welcome screen, sign-in page, or sign-up page; the request is emailed to the supervisor
 
 ## [2.4.8] - 2026-11-20
 ### Changed

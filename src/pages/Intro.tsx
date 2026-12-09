@@ -4,6 +4,7 @@ import { ArrowRight, X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { DefaultFeatureShowcase } from "@/components/DefaultFeatureShowcase";
+import { RequestAccessCodeDialog } from "@/components/RequestAccessCodeDialog";
 
 const Intro = () => {
   console.log('🚀 Intro component loaded - JavaScript is working');
@@ -12,6 +13,7 @@ const Intro = () => {
   const location = useLocation();
   const { user } = useAuth();
   const [showFeatures, setShowFeatures] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
 
   // Debug logging
   console.log('🏠 Intro page loading:', {
@@ -66,7 +68,7 @@ const Intro = () => {
               variant="outline"
               className="bg-white text-black border-white hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
             >
-              Start a New Organization
+              Start a New Cabin
             </Button>
             <Button 
               onClick={() => navigate("/join")}
@@ -74,7 +76,7 @@ const Intro = () => {
               variant="outline"
               className="bg-white text-black border-white hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
             >
-              Join an Existing Organization
+              Join My Family's Cabin
             </Button>
             <Button 
               onClick={() => navigate("/login")}
@@ -85,6 +87,12 @@ const Intro = () => {
               Sign In
             </Button>
           </div>
+          <p className="text-white text-sm mb-6 drop-shadow">
+            Starting a new cabin needs an access code.{" "}
+            <button type="button" onClick={() => setRequestOpen(true)} className="underline font-semibold hover:text-gray-200">
+              Request an Access Code
+            </button>
+          </p>
           
           {/* Features CTA */}
           <Button 
@@ -129,6 +137,7 @@ const Intro = () => {
           </div>
         </div>
       )}
+      <RequestAccessCodeDialog open={requestOpen} onOpenChange={setRequestOpen} />
     </div>
   );
 };
