@@ -13,6 +13,7 @@ interface Supervisor {
   id: string;
   email: string;
   name?: string;
+  phone?: string | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -23,7 +24,26 @@ interface SupervisorManagementProps {
 }
 
 export const SupervisorManagement = ({ supervisors }: SupervisorManagementProps) => {
-  const { addSupervisor, updateSupervisorStatus } = useSupervisor();
+  const { addSupervisor, updateSupervisorStatus, updateSupervisorPhone } = useSupervisor();
+  const [phoneEdits, setPhoneEdits] = useState<Record<string, string>>({});
+
+  const normalizePhone = (raw: string) => {
+    const digits = raw.replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length === 10) return `+1${digits}`;
+    if (digits.length === 11 && digits.startsWith('1')) return `+${digits}`;
+    return raw.trim().startsWith('+') ? `+${digits}` : null;
+  };
+
+  const handleSavePhone = async (id: string, current: string | null | undefined) => {
+    const raw = phoneEdits[id];
+    if (raw === undefined) return;
+    const phone = normalizePhone(raw);
+    if (phone === null) return;
+    if (phone === (current || '')) return;
+    const result = await updateSupervisorPhone(id, phone);
+    if (!result.error) setPhoneEdits((p) => ({ ...p, [id]: phone }));
+  };
   const [isAddingOpen, setIsAddingOpen] = useState(false);
   const [newSupervisorEmail, setNewSupervisorEmail] = useState('');
   const [newSupervisorName, setNewSupervisorName] = useState('');
@@ -139,6 +159,7 @@ export const SupervisorManagement = ({ supervisors }: SupervisorManagementProps)
                   <TableRow>
                     <TableHead>Email</TableHead>
                     <TableHead>Name</TableHead>
+                    <TableHead>Text alerts phone</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Added</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -157,6 +178,18 @@ export const SupervisorManagement = ({ supervisors }: SupervisorManagementProps)
                         {supervisor.name || (
                           <span className="text-muted-foreground italic">No name provided</span>
                         )}
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          aria-label={`Text alerts phone for ${supervisor.email}`}
+                          value={phoneEdits[supervisor.id] ?? supervisor.phone ?? ''}
+                          onChange={(e) => setPhoneEdits((p) => ({ ...p, [supervisor.id]: e.target.value }))}
+                          onBlur={() => handleSavePhone(supervisor.id, supervisor.phone)}
+                          onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+                          placeholder="(555) 123-4567"
+                          type="tel"
+                          className="w-40 text-base"
+                        />
                       </TableCell>
                       <TableCell>
                         <Badge 
@@ -212,6 +245,7 @@ export const SupervisorManagement = ({ supervisors }: SupervisorManagementProps)
           <div>• Supervisors have full access to all organization data across the system</div>
           <div>• Deactivated supervisors lose all supervisor privileges immediately</div>
           <div>• Organizations can also have alternate supervisors set individually</div>
+          <div>• Access-code requests are emailed to every active supervisor and texted to those with a phone number</div>
           <div>• All supervisor actions are logged for security and audit purposes</div>
         </CardContent>
       </Card>

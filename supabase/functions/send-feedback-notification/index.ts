@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
     // Get all active supervisor emails
     const { data: supervisors, error: supError } = await supabase
       .from('supervisors')
-      .select('email')
+      .select('*')
       .eq('is_active', true);
 
     if (supError || !supervisors || supervisors.length === 0) {
@@ -120,6 +120,14 @@ Deno.serve(async (req: Request) => {
 
     const emailResult = await emailResponse.json();
 
+    // Text active supervisors who have a phone on their Supervisors record (access-code requests only)
+    let smsResults: unknown[] = [];
+    if (type === 'supervisor_request' && /access code/i.test(title)) {
+      const phones = (supervisors as Array<{ phone?: string | null }>).map(s => s.phone).filter((p): p is string => !!p);
+      const text = `CabinBuddy: ${title}${email ? ` from ${email}` : ''}. Details sent by email.`;
+      smsResults = await Promise.all(phones.map(p => sendSms(p, text)));
+    }
+
     // Text the supervisor for access-code requests (email remains the primary record)
     let smsResult: unknown = null;
     if (type === 'supervisor_request' && /access code/i.test(title)) {
@@ -164,5 +172,30 @@ async function sendSupervisorSms(body: string): Promise<{ sent: boolean; reason?
   } catch (e) {
     console.error("Supervisor SMS error:", e);
     return { sent: false, reason: "network error" };
+  }
+}
+
+async function sendSms(to: string, body: string): Promise<{ sent: boolean }> {
+  const sid = Deno.env.get("TWILIO_ACCOUNT_SID");
+  const token = Deno.env.get("TWILIO_AUTH_TOKEN");
+  const from = Deno.env.get("TWILIO_PHONE_NUMBER");
+  if (!sid || !token || !from) return { sent: false };
+  try {
+    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Basic ${btoa(`${sid}:${token}`)}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({ To: to, From: from, Body: body.slice(0, 320) }),
+    });
+    if (!res.ok) {
+      console.error(`Supervisor SMS failed [${res.status}]: ${await res.text()}`);
+      return { sent: false };
+    }
+    return { sent: true };
+  } catch (e) {
+    console.error("Supervisor SMS error:", e);
+    return { sent: false };
   }
 }

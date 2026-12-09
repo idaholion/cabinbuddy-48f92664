@@ -151,6 +151,21 @@ export const useSupervisor = () => {
     }
   };
 
+  // Update supervisor text-message phone (E.164, or empty to clear)
+  const updateSupervisorPhone = async (id: string, phone: string) => {
+    if (!isSupervisor) return { error: new Error('Unauthorized') };
+    const { error } = await supabase
+      .from('supervisors')
+      .update({ phone: phone || null } as never)
+      .eq('id', id);
+    if (error) {
+      toast({ title: "Error", description: "Failed to save phone number", variant: "destructive" });
+      return { error };
+    }
+    toast({ title: "Saved", description: phone ? "Phone number saved" : "Phone number removed" });
+    return { data: true };
+  };
+
   // Update supervisor status
   const updateSupervisorStatus = async (id: string, is_active: boolean) => {
     if (!isSupervisor) return { error: new Error('Unauthorized') };
@@ -301,6 +316,7 @@ export const useSupervisor = () => {
     supervisors,
     addSupervisor,
     updateSupervisorStatus,
+    updateSupervisorPhone,
     deleteOrganizationData,
     updateAlternateSupervisor,
     refetchOrganizations: fetchOrganizations,

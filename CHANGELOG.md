@@ -7,6 +7,11 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.5.3] - 2026-12-09
+### Added
+- Access-code requests now also send a text to each active supervisor who has a phone number in Supervisor → Supervisors
+- Supervisor phone numbers are edited in that same tab, so a supervisor handoff is a single update
+
 ## [2.5.2] - 2026-12-09
 ### Changed
 - Welcome screen buttons now read "Existing Member Sign In", "Join My Family's Cabin", "Start a New Cabin" and appear in that left-to-right order

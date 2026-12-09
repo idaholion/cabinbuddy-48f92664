@@ -91,4 +91,3 @@
 
 - [x] Payment lines: each payment is a dated, editable line in Payment History (payer + Admin/Treasurer), with change log, double-click and overpayment guards. Needs supabase/sql/2026-10-31_payment_transactions.sql run in Supabase.
 - [x] Dana Oct 9-15 payment confirmed at $848.53 in saved payment and transaction; old $2,614.12 appears only in deletion audit history.
-- Access-code request texts: store supervisor phone on the Supervisors record (not a separate secret) so succession is one edit — awaiting Richard's go-ahead.
