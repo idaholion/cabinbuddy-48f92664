@@ -8,7 +8,7 @@ import { StartNewCabinDialog } from "@/components/StartNewCabinDialog";
 
 const Intro = () => {
   console.log('🚀 Intro component loaded - JavaScript is working');
-  
+
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
@@ -33,10 +33,10 @@ const Intro = () => {
       pathname: location.pathname,
       search: location.search
     });
-    
+
     // Don't redirect if user is trying to access a specific page (indicated by search params or hash)
     const hasSpecificDestination = location.search || location.hash;
-    
+
     if (user && !isDebugMode && !hasSpecificDestination && location.pathname === '/') {
       console.log('🔄 Intro - attempting redirect to /home');
       navigate("/home", { replace: true });
@@ -62,33 +62,33 @@ const Intro = () => {
         {/* Action Buttons */}
         <div className="absolute z-20 bottom-8 left-0 right-0 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-            <Button 
-              onClick={() => setStartOpen(true)}
-              size="lg" 
+            <Button
+              onClick={() => navigate("/login")}
+              size="lg"
               variant="outline"
               className="bg-white text-black border-white hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
             >
-              Start a New Cabin
+              Existing Member Sign In
             </Button>
-            <Button 
+            <Button
               onClick={() => navigate("/join")}
-              size="lg" 
+              size="lg"
               variant="outline"
               className="bg-white text-black border-white hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
             >
               Join My Family's Cabin
             </Button>
-            <Button 
-              onClick={() => navigate("/login")}
-              size="lg" 
+            <Button
+              onClick={() => setStartOpen(true)}
+              size="lg"
               variant="outline"
               className="bg-white text-black border-white hover:bg-gray-100 px-8 py-4 text-lg font-semibold"
             >
-              Sign In
+              Start a New Cabin
             </Button>
           </div>
           {/* Features CTA */}
-          <Button 
+          <Button
             onClick={() => setShowFeatures(!showFeatures)}
             variant="outline"
             className="bg-gradient-to-r from-blue-500 to-purple-600 text-white border-0 hover:from-blue-600 hover:to-purple-700 backdrop-blur-sm px-6 py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
@@ -122,7 +122,7 @@ const Intro = () => {
                 <X className="h-6 w-6" />
               </Button>
             </div>
-            
+
             {/* Content */}
             <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
               <DefaultFeatureShowcase />

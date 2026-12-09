@@ -7,6 +7,11 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.5.2] - 2026-12-09
+### Changed
+- Welcome screen buttons now read "Existing Member Sign In", "Join My Family's Cabin", "Start a New Cabin" and appear in that left-to-right order
+- Button actions are unchanged: sign in, join with a cabin code, or start a new cabin
+
 ## [2.5.1] - 2026-12-09
 ### Changed
 - Start a New Cabin now offers two clear choices: I Have a Code or Request an Access Code, on both the welcome screen and sign-in page
