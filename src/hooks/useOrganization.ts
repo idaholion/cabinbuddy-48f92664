@@ -156,7 +156,7 @@ export const useOrganization = () => {
     }
   }, [user, logSecurityEvent, isRecentSignup]);
 
-  const createOrganization = async (orgData: OrganizationData) => {
+  const createOrganization = async (orgData: OrganizationData, accessCode?: string) => {
     if (!user) {
       toast({
         title: "Error",
@@ -168,39 +168,35 @@ export const useOrganization = () => {
 
     setLoading(true);
     try {
-      // Note: We use direct insert for organizations because this creates a NEW organization
-      // The secureInsert would require an existing organization context
-      const { data: newOrg, error: orgError } = await supabase
-        .from('organizations')
-        .insert(orgData)
-        .select()
-        .single();
+      // Cabins are created only through the database function, which requires a valid
+      // access code (or supervisor status) and adds the creator as admin in one step.
+      const { data: rpcData, error: rpcError } = await supabase.rpc('create_organization_with_user_link' as any, {
+        p_name: orgData.name,
+        p_code: (orgData.code || '').toUpperCase(),
+        p_admin_name: orgData.admin_name || null,
+        p_admin_email: orgData.admin_email || null,
+        p_admin_phone: orgData.admin_phone || null,
+        p_treasurer_name: orgData.treasurer_name || null,
+        p_treasurer_email: orgData.treasurer_email || null,
+        p_treasurer_phone: orgData.treasurer_phone || null,
+        p_calendar_keeper_name: orgData.calendar_keeper_name || null,
+        p_calendar_keeper_email: orgData.calendar_keeper_email || null,
+        p_calendar_keeper_phone: orgData.calendar_keeper_phone || null,
+        p_access_code: accessCode?.trim().toUpperCase() || null,
+      } as any);
+      const result = rpcData as any;
 
-      if (orgError) {
-        console.error('Error creating organization:', orgError);
+      if (rpcError || !result?.success) {
+        console.error('Error creating organization:', rpcError || result?.error);
         toast({
-          title: "Error",
-          description: "Failed to create organization. Please try again.",
+          title: "Could not start the cabin",
+          description: result?.error || "Failed to create organization. Please try again.",
           variant: "destructive",
         });
         return null;
       }
 
-      // SECURITY FIX: Validate organization creator gets admin role only for their own organization
-      // Note: We use direct insert for user_organizations because it's a membership table
-      const { error: membershipError } = await supabase
-        .from('user_organizations')
-        .insert({
-          user_id: user.id,
-          organization_id: newOrg.id,
-          role: 'admin', // Admin role only when creating organization
-          is_primary: true // Make this the primary organization
-        });
-
-      if (membershipError) {
-        console.error('Error adding user to organization:', membershipError);
-        // Still show success since org was created
-      }
+      const newOrg = result.organization;
 
       setOrganization(newOrg);
       

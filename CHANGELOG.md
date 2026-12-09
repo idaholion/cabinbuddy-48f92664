@@ -7,6 +7,10 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.6.1] - 2026-12-09
+### Changed
+- Starting a new cabin always requires a valid access code (supervisors excepted); the code is used up only when the cabin is actually created
+
 ## [2.6.0] - 2026-12-09
 ### Added
 - Access Codes now includes Incoming Requests with applicant details, dates, response filters, and private supervisor notes

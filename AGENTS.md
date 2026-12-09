@@ -36,3 +36,5 @@
 - The app version shown in the sidebar is read from the newest entry in root `CHANGELOG.md` (plus build date); add a changelog entry with a bumped Major.Minor.Patch for each user-visible release so there is only one version source.
 
 - The Master Template org is a normal organization flagged `is_template_source`; supervisors reach it through ordinary admin membership and the org switcher, and `MasterTemplateBanner` marks it in the layout, so no special access paths exist.
+
+- New organizations are created only through `create_organization_with_user_link`, which requires and consumes a valid access code unless the caller is a supervisor; direct inserts into organizations are supervisor-only so no signed-in member can start a cabin without a code.

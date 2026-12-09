@@ -128,26 +128,7 @@ export const CreateOrganizationDialog = ({
         }
       }
       
-      // If we have an access code, consume it before creating organization
-      if (trialCode) {
-        console.log('🎫 [CREATE_ORG] Consuming access code...');
-        const codeConsumed = await consumeAccessCode(trialCode, user.id);
-        
-        if (!codeConsumed) {
-          logger.error('Access code consumption failed', {
-            component: 'CreateOrganizationDialog',
-            action: 'handleSubmit',
-            userId: user.id,
-            hasAccessCode: !!trialCode
-          });
-          throw new Error('Invalid or expired access code. Please contact support.');
-        }
-        
-        console.log('✅ [CREATE_ORG] Access code consumed successfully');
-        // Clear signup data after successful consumption
-        localStorage.removeItem('signupData');
-      }
-      
+      // The database function checks and uses the access code (supervisors don't need one)
       // Use the atomic database function to create both organization and user link
       const { data, error } = await supabase.rpc('create_organization_with_user_link', {
         p_name: formData.name,
@@ -161,7 +142,8 @@ export const CreateOrganizationDialog = ({
         p_calendar_keeper_name: formData.calendar_keeper_name || null,
         p_calendar_keeper_email: formData.calendar_keeper_email || null,
         p_calendar_keeper_phone: formData.calendar_keeper_phone ? unformatPhoneNumber(formData.calendar_keeper_phone) : null,
-      });
+        p_access_code: trialCode || null,
+      } as any);
 
       if (error) {
         logger.error('Organization creation RPC failed', {

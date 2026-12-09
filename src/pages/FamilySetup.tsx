@@ -98,6 +98,7 @@ const FamilySetup = () => {
 
   // State for organization setup
   const [orgName, setOrgName] = useState("");
+  const [cabinAccessCode, setCabinAccessCode] = useState("");
   const [propertyName, setPropertyName] = useState("");
   const [adminName, setAdminName] = useState("");
   const [adminPhone, setAdminPhone] = useState("");
@@ -302,6 +303,7 @@ const FamilySetup = () => {
           if (data.timestamp && (now - data.timestamp) < 3600000) {
             setAdminName(`${data.firstName} ${data.lastName}`.trim());
             setAdminEmail(data.email);
+            if (data.trialCode) setCabinAccessCode(String(data.trialCode));
             // Clear the signup data after using it
             localStorage.removeItem('signupData');
           }
@@ -456,6 +458,15 @@ const FamilySetup = () => {
       return;
     }
 
+    if (isCreatingNew && !activeOrgDetails && !cabinAccessCode.trim()) {
+      toast({
+        title: "Access code needed",
+        description: "Starting a new cabin requires an access code. Use Request an Access Code on the welcome screen if you don't have one.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // Validate admin family group selection if creating new organization
     if (isCreatingNew && !adminFamilyGroup.trim()) {
       toast({
@@ -496,7 +507,8 @@ const FamilySetup = () => {
         newOrganization = updatedOrg;
         setActiveOrgDetails(updatedOrg);
       } else {
-        newOrganization = await createOrganization(orgData);
+        newOrganization = await createOrganization(orgData, cabinAccessCode);
+        if (!newOrganization) return;
       }
 
       const savedOrgId = (activeOrgDetails || newOrganization)?.id;
@@ -865,6 +877,19 @@ const FamilySetup = () => {
                 />
               </div>
               
+              {isCreatingNew && !activeOrgDetails && (
+                <div className="space-y-1">
+                  <Label htmlFor="cabinAccessCode" className="text-xl font-semibold text-center block">Access Code</Label>
+                  <Input
+                    id="cabinAccessCode"
+                    placeholder="Enter your access code"
+                    value={cabinAccessCode}
+                    onChange={(e) => setCabinAccessCode(e.target.value.toUpperCase())}
+                  />
+                  <p className="text-sm text-muted-foreground text-center">Every new cabin needs an access code from CabinBuddy.</p>
+                </div>
+              )}
+
               {/* Organization Name */}
               <div className="space-y-1">
                 <Label htmlFor="orgName" className="text-xl font-semibold text-center block">Family Organization Name</Label>
