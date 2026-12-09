@@ -3102,6 +3102,7 @@ export type Database = {
           id: string
           is_active: boolean
           name: string | null
+          phone: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -3111,6 +3112,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string | null
+          phone?: string | null
           updated_at?: string
         }
         Update: {
@@ -3119,6 +3121,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string | null
+          phone?: string | null
           updated_at?: string
         }
         Relationships: []
