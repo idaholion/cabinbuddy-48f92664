@@ -7,6 +7,11 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.6.0] - 2026-12-09
+### Added
+- Access Codes now includes Incoming Requests with applicant details, dates, response filters, and private supervisor notes
+- New requests are saved before email/text alerts; track New, In Review, Code Sent, or Declined without losing requests when an alert fails
+
 ## [2.5.3] - 2026-12-09
 ### Added
 - Access-code requests now also send a text to each active supervisor who has a phone number in Supervisor → Supervisors

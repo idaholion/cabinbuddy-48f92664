@@ -1,5 +1,7 @@
 # Project conventions
 
+- Incoming access-code requests are platform-scoped feedback rows saved by the notification function before alerts; the shared AccessCodeRequests view uses secure wrappers with explicit isolation bypass and existing supervisor RLS, so unaffiliated applicants cannot read requests and cabin data remains scoped. Stable submission IDs prevent retry duplicates; response statuses and private notes never imply an email was sent automatically.
+
 - Welcome and sign-in use the shared StartNewCabinDialog to choose existing-code sign-up or the existing request form; sharing the chooser keeps both entry points consistent without changing creation permissions.
 
 - Reservation billing adjustments live in the Financial Dashboard's Adjust Billing tab using organization-scoped query wrappers; the retired financial-admin-tools route redirects there to preserve old links.

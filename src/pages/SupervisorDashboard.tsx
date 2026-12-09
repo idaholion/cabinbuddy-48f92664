@@ -26,6 +26,7 @@ import { BackfillProfileClaims } from '@/components/BackfillProfileClaims';
 import { SupervisorFeedbackInbox } from '@/components/SupervisorFeedbackInbox';
 import { SupervisorUserTools } from '@/components/SupervisorUserTools';
 import { NewUserExperiencePreview } from '@/components/NewUserExperiencePreview';
+import { AccessCodeRequests } from '@/components/AccessCodeRequests';
 
 export const SupervisorDashboard = () => {
   const { 
@@ -411,7 +412,8 @@ export const SupervisorDashboard = () => {
             <SupervisorManagement supervisors={supervisors} />
           </TabsContent>
 
-          <TabsContent value="access-codes">
+          <TabsContent value="access-codes" className="space-y-6">
+            <AccessCodeRequests />
             <Card>
               <CardHeader>
                 <CardTitle>Access Code Management</CardTitle>

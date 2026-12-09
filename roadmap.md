@@ -10,6 +10,7 @@
 
 
 ## Open
+- [x] Log incoming access-code requests and add supervisor-only status/notes tracking to the Access Codes tab (v2.6.0); notification function deployed, 12 tests pass. Public form checked at desktop/mobile sizes with simulated save; signed-in supervisor list unavailable on external Supabase. Earlier email-only requests are not backfilled.
 - [x] Connect Start a New Cabin to an existing-code/request-code chooser on the welcome and sign-in screens (v2.5.1); preserve existing sign-up and request handling.
 - [x] Remove the role and family-group labels from the Financial Dashboard header (v2.4.7); the "View as" banner remains the indicator. No access, tab, or record-scoping changes.
 - [x] Remove Sync Data and Admin Tools from Current & Past Stays; move Adjust Billing into Financial Dashboard and redirect the retired financial admin page (v2.4.6). All 120 regression tests pass; redirect checked with no runtime errors. Signed-in billing checks unavailable for external Supabase.

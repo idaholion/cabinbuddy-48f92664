@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { accessRequestDescription, validateAccessCodeRequest } from '../_shared/access-code-request.ts';
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -19,6 +20,7 @@ interface FeedbackNotificationRequest {
   email?: string;
   page?: string;
   organization_id?: string;
+  access_request?: unknown;
 }
 
 const typeLabels: Record<string, string> = {
@@ -34,8 +36,37 @@ Deno.serve(async (req: Request) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  let saved = false;
   try {
-    const { feedback_id, type, title, description, email, page, organization_id }: FeedbackNotificationRequest = await req.json();
+    let { feedback_id, type, title, description, email, page, organization_id, access_request }: FeedbackNotificationRequest = await req.json();
+    if (access_request !== undefined) {
+      let details;
+      try {
+        details = validateAccessCodeRequest(access_request);
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(feedback_id)) throw new Error('Invalid request ID');
+      } catch {
+        return new Response(JSON.stringify({ error: 'Please check your request details.' }), {
+          status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      type = 'supervisor_request';
+      title = `Access code request: ${details.cabin}`;
+      description = accessRequestDescription(details);
+      email = details.email;
+      organization_id = undefined;
+      // Store before alerting. The stable ID prevents retries creating duplicate requests or alerts.
+      const { data: inserted, error: saveError } = await supabase.from('feedback').upsert({
+        id: feedback_id, type, title, description, email, page: page || '/',
+        organization_id: null, user_id: null, status: 'new',
+      }, { onConflict: 'id', ignoreDuplicates: true }).select('id');
+      if (saveError) throw new Error('Could not save access request');
+      saved = true;
+      if (!inserted?.length) {
+        return new Response(JSON.stringify({ success: true, saved: true }), {
+          status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
 
     // Get all active supervisor emails
     const { data: supervisors, error: supError } = await supabase
@@ -45,8 +76,8 @@ Deno.serve(async (req: Request) => {
 
     if (supError || !supervisors || supervisors.length === 0) {
       console.error('No active supervisors found:', supError);
-      return new Response(JSON.stringify({ error: 'No active supervisors found' }), {
-        status: 500,
+      return new Response(JSON.stringify(saved ? { success: true, saved: true, alertsSent: false } : { error: 'No active supervisors found' }), {
+        status: saved ? 200 : 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -72,22 +103,22 @@ Deno.serve(async (req: Request) => {
         </h2>
         
         <div style="background: #f5f5f5; padding: 16px; border-radius: 8px; margin: 16px 0;">
-          <h3 style="margin-top: 0;">${title}</h3>
-          <p>${description.replace(/\n/g, '<br>')}</p>
+          <h3 style="margin-top: 0;">${escapeHtml(title)}</h3>
+          <p>${escapeHtml(description).replace(/\n/g, '<br>')}</p>
         </div>
 
         <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;">
           <tr>
             <td style="padding: 6px 12px; font-weight: bold; color: #666;">Organization:</td>
-            <td style="padding: 6px 12px;">${orgName}</td>
+            <td style="padding: 6px 12px;">${escapeHtml(orgName)}</td>
           </tr>
           ${email ? `<tr>
             <td style="padding: 6px 12px; font-weight: bold; color: #666;">Submitter Email:</td>
-            <td style="padding: 6px 12px;">${email}</td>
+            <td style="padding: 6px 12px;">${escapeHtml(email)}</td>
           </tr>` : ''}
           ${page ? `<tr>
             <td style="padding: 6px 12px; font-weight: bold; color: #666;">Page:</td>
-            <td style="padding: 6px 12px;">${page}</td>
+            <td style="padding: 6px 12px;">${escapeHtml(page)}</td>
           </tr>` : ''}
           <tr>
             <td style="padding: 6px 12px; font-weight: bold; color: #666;">Feedback ID:</td>
@@ -96,7 +127,7 @@ Deno.serve(async (req: Request) => {
         </table>
 
         <p style="font-size: 13px; color: #888; margin-top: 24px;">
-          View and manage this feedback in the <strong>Supervisor Dashboard → Feedback Inbox</strong> tab.
+          View and manage this ${saved ? 'request' : 'feedback'} in the <strong>Supervisor Dashboard → ${saved ? 'Access Codes' : 'Feedback Inbox'}</strong> tab.
         </p>
       </div>
     `;
@@ -116,63 +147,34 @@ Deno.serve(async (req: Request) => {
         subject,
         html: htmlContent,
       }),
-    });
+    }).catch(() => null);
 
-    const emailResult = await emailResponse.json();
+    const emailSent = emailResponse?.ok === true;
+    if (!emailSent) console.error('Feedback email delivery failed');
 
     // Text active supervisors who have a phone on their Supervisors record (access-code requests only)
-    let smsResults: unknown[] = [];
+    let smsResults: Array<{ sent: boolean }> = [];
     if (type === 'supervisor_request' && /access code/i.test(title)) {
-      const phones = (supervisors as Array<{ phone?: string | null }>).map(s => s.phone).filter((p): p is string => !!p);
+      const phones = [...new Set((supervisors as Array<{ phone?: string | null }>).map(s => s.phone).filter((p): p is string => !!p))];
       const text = `CabinBuddy: ${title}${email ? ` from ${email}` : ''}. Details sent by email.`;
       smsResults = await Promise.all(phones.map(p => sendSms(p, text)));
     }
 
-    // Text the supervisor for access-code requests (email remains the primary record)
-    let smsResult: unknown = null;
-    if (type === 'supervisor_request' && /access code/i.test(title)) {
-      smsResult = await sendSupervisorSms(`CabinBuddy: ${title}${email ? ` from ${email}` : ''}. Details sent by email.`);
-    }
-
-    console.log("Email result:", JSON.stringify(emailResult));
-
-    return new Response(JSON.stringify({ success: true, emailResult, smsResult }), {
-      status: 200,
+    return new Response(JSON.stringify({ success: saved || emailSent, saved, emailSent, smsSent: smsResults.filter(result => result.sent).length }), {
+      status: saved || emailSent ? 200 : 502,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
     console.error("Error sending feedback notification:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
+    return new Response(JSON.stringify(saved ? { success: true, saved: true, alertsSent: false } : { error: 'Unable to process request' }), {
+      status: saved ? 200 : 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
 
-async function sendSupervisorSms(body: string): Promise<{ sent: boolean; reason?: string }> {
-  const sid = Deno.env.get("TWILIO_ACCOUNT_SID");
-  const token = Deno.env.get("TWILIO_AUTH_TOKEN");
-  const from = Deno.env.get("TWILIO_PHONE_NUMBER");
-  const to = Deno.env.get("SUPERVISOR_SMS_PHONE");
-  if (!sid || !token || !from || !to) return { sent: false, reason: "sms not configured" };
-  try {
-    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-      method: "POST",
-      headers: {
-        "Authorization": `Basic ${btoa(`${sid}:${token}`)}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({ To: to, From: from, Body: body.slice(0, 320) }),
-    });
-    if (!res.ok) {
-      console.error(`Supervisor SMS failed [${res.status}]: ${await res.text()}`);
-      return { sent: false, reason: `twilio ${res.status}` };
-    }
-    return { sent: true };
-  } catch (e) {
-    console.error("Supervisor SMS error:", e);
-    return { sent: false, reason: "network error" };
-  }
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] || character);
 }
 
 async function sendSms(to: string, body: string): Promise<{ sent: boolean }> {

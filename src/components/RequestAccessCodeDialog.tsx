@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,8 +20,10 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const requestId = useRef<string | null>(null);
 
   const reset = () => {
+    requestId.current = null;
     setName(""); setEmail(""); setCabin(""); setNote(""); setSent(false); setError("");
   };
 
@@ -35,28 +37,23 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
     if (sending) return;
     setSending(true);
     setError("");
-    const description = [
-      `Name: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      `Cabin / organization: ${cabin.trim()}`,
-      note.trim() ? `Note: ${note.trim()}` : "",
-    ].filter(Boolean).join("\n");
-    const { data, error: fnError } = await supabase.functions.invoke("send-feedback-notification", {
-      body: {
-        feedback_id: "access-code-request",
-        type: "supervisor_request",
-        title: `Access code request: ${cabin.trim()}`,
-        description,
-        email: email.trim(),
-        page: "/login",
-      },
-    });
-    setSending(false);
-    if (fnError || (data as any)?.error) {
-      setError("We couldn't send your request. Please try again in a moment.");
-      return;
+    requestId.current ??= crypto.randomUUID();
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke("send-feedback-notification", {
+        body: {
+          feedback_id: requestId.current,
+          access_request: { name: name.trim(), email: email.trim(), cabin: cabin.trim(), note: note.trim() },
+          type: "supervisor_request",
+          page: window.location.pathname,
+        },
+      });
+      if (fnError || data?.error || !data?.saved) throw new Error('Request was not saved');
+      setSent(true);
+    } catch {
+      setError("We couldn't save your request. Please try again in a moment.");
+    } finally {
+      setSending(false);
     }
-    setSent(true);
   };
 
   return (

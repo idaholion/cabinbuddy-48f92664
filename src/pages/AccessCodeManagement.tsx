@@ -13,6 +13,7 @@ import { useSupervisor } from '@/hooks/useSupervisor';
 import { Plus, Copy, CheckCircle, XCircle, Clock, Users, ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
+import { AccessCodeRequests } from '@/components/AccessCodeRequests';
 
 interface AccessCode {
   id: string;
@@ -229,6 +230,8 @@ const AccessCodeManagement = () => {
           </DialogContent>
         </Dialog>
       </div>
+
+      <AccessCodeRequests />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
