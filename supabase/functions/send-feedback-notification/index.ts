@@ -120,9 +120,15 @@ Deno.serve(async (req: Request) => {
 
     const emailResult = await emailResponse.json();
 
+    // Text the supervisor for access-code requests (email remains the primary record)
+    let smsResult: unknown = null;
+    if (type === 'supervisor_request' && /access code/i.test(title)) {
+      smsResult = await sendSupervisorSms(`CabinBuddy: ${title}${email ? ` from ${email}` : ''}. Details sent by email.`);
+    }
+
     console.log("Email result:", JSON.stringify(emailResult));
 
-    return new Response(JSON.stringify({ success: true, emailResult }), {
+    return new Response(JSON.stringify({ success: true, emailResult, smsResult }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
@@ -134,3 +140,29 @@ Deno.serve(async (req: Request) => {
     });
   }
 });
+
+async function sendSupervisorSms(body: string): Promise<{ sent: boolean; reason?: string }> {
+  const sid = Deno.env.get("TWILIO_ACCOUNT_SID");
+  const token = Deno.env.get("TWILIO_AUTH_TOKEN");
+  const from = Deno.env.get("TWILIO_PHONE_NUMBER");
+  const to = Deno.env.get("SUPERVISOR_SMS_PHONE");
+  if (!sid || !token || !from || !to) return { sent: false, reason: "sms not configured" };
+  try {
+    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Basic ${btoa(`${sid}:${token}`)}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({ To: to, From: from, Body: body.slice(0, 320) }),
+    });
+    if (!res.ok) {
+      console.error(`Supervisor SMS failed [${res.status}]: ${await res.text()}`);
+      return { sent: false, reason: `twilio ${res.status}` };
+    }
+    return { sent: true };
+  } catch (e) {
+    console.error("Supervisor SMS error:", e);
+    return { sent: false, reason: "network error" };
+  }
+}
