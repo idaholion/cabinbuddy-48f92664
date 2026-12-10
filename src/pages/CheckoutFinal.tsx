@@ -38,7 +38,7 @@ import { useProfileClaiming } from "@/hooks/useProfileClaiming";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffectiveUser } from "@/hooks/useEffectiveUser";
 import { ViewAsUserPicker } from "@/components/admin/ViewAsUserPicker";
-import { getHostFirstName } from "@/lib/reservation-utils";
+import { getHostFirstName, findActiveVisitReservation, shouldShowDepartureChecklist } from "@/lib/reservation-utils";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Lock, AlertCircle } from "lucide-react";
@@ -277,11 +277,8 @@ const CheckoutFinal = ({ embedded = false, breakdownShownBelow = false, mineOnly
     });
     
     // First, try to find an active reservation (today is between start and end date)
-    const activeReservation = userReservations.find(r => {
-      const startDate = parseDateOnly(r.start_date);
-      const endDate = parseDateOnly(r.end_date);
-      return today >= startDate && today <= endDate;
-    });
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const activeReservation = findActiveVisitReservation(userReservations, todayKey);
     
     if (activeReservation) return activeReservation;
     
@@ -1158,7 +1155,8 @@ const CheckoutFinal = ({ embedded = false, breakdownShownBelow = false, mineOnly
 
   // On Current & Past Stays, the departure checklist only belongs to the stay
   // that is happening this week. Once the family has left, the box goes away.
-  const showDepartureChecklist = !embedded || isCurrentStay;
+  const showDepartureChecklist = (!embedded || isCurrentStay) &&
+    (!currentReservation || shouldShowDepartureChecklist(currentReservation, reservations));
   const showEarlyCheckout = !!(canEarlyCheckout || checkoutData.isSample);
 
 

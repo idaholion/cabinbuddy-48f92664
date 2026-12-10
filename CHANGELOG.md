@@ -7,6 +7,11 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.6.2] - 2026-12-10
+### Fixed
+- Back-to-back stays with an unassigned host now avoid mid-visit arrival and departure reminders; explicitly different hosts still get normal handoff reminders
+- Departure Checklist waits for the final stay segment, and transition day shows the new segment without combining reservations or billing
+
 ## [2.6.1] - 2026-12-09
 ### Changed
 - Starting a new cabin always requires a valid access code (supervisors excepted); the code is used up only when the cabin is actually created

@@ -1,5 +1,7 @@
 # Project conventions
 
+- Consecutive-stay reminders, preview, and Departure Checklist share the read-only `functions/_shared/consecutive-stays` projection; organization/family boundaries and explicit host handoffs stop continuity, while unassigned hosts preserve family occupancy. Saved stay and billing dates are never merged.
+
 - Incoming access-code requests are platform-scoped feedback rows saved by the notification function before alerts; the shared AccessCodeRequests view uses secure wrappers with explicit isolation bypass and existing supervisor RLS, so unaffiliated applicants cannot read requests and cabin data remains scoped. Stable submission IDs prevent retry duplicates; response statuses and private notes never imply an email was sent automatically.
 
 - Welcome and sign-in use the shared StartNewCabinDialog to choose existing-code sign-up or the existing request form; sharing the chooser keeps both entry points consistent without changing creation permissions.

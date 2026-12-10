@@ -16,6 +16,7 @@ import { useReservationPeriods } from '@/hooks/useReservationPeriods';
 import { secureSelect, createOrganizationContext } from '@/lib/secure-queries';
 import { isRoundCompleted } from '@/lib/selection-round-completion';
 import { getHostFirstName, getFirstNameFromFullName, isContinuationOfPreviousStay, getChainedEndDate } from '@/lib/reservation-utils';
+import { isActiveVisitReservation } from '../../supabase/functions/_shared/consecutive-stays';
 import { parseDateOnly } from '@/lib/date-utils';
 import { getSelectionPeriodDisplayInfo } from '@/lib/selection-period-utils';
 
@@ -160,7 +161,8 @@ export const UpcomingRemindersPreview = ({ automatedSettings }: Props) => {
     // Generate reservation reminders
     if (automatedSettings.automated_reminders_enabled) {
       reservations.forEach(reservation => {
-        // Same host staying straight through? No second "your stay is starting" notice.
+        if (!isActiveVisitReservation(reservation)) return;
+        // Continuous family occupancy needs no second arrival notice.
         if (isContinuationOfPreviousStay(reservation, reservations)) return;
         const checkInDate = parseDateOnly(reservation.start_date);
         const checkOutDate = parseDateOnly(getChainedEndDate(reservation, reservations));

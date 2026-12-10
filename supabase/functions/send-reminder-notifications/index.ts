@@ -1,8 +1,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { isContinuationOfPreviousStay, hasConsecutiveNextStay, getChainedEndDate, isActiveVisitReservation } from '../_shared/consecutive-stays.ts';
 
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -64,57 +65,38 @@ const handler = async (req: Request): Promise<Response> => {
       return groups.find((g: any) => (g.name || '').trim().toLowerCase() === target) || null;
     };
 
-    // ---- Consecutive stay detection (SAME PRIMARY HOST only) ----
-    // Back-to-back reservations only count as one continuous visit when the same
-    // person is the primary host on both. Different hosts = separate visits.
-    const primaryHostKey = (r: any): string => {
-      const assignments = Array.isArray(r?.host_assignments) ? r.host_assignments : [];
-      const p = assignments[0];
-      const email = typeof p?.host_email === 'string' ? p.host_email.trim().toLowerCase() : '';
-      if (email) return `email:${email}`;
-      const name = typeof p?.host_name === 'string' ? p.host_name.trim().toLowerCase() : '';
-      if (name) return `name:${name}`;
-      return `fg:${String(r?.family_group || '').trim().toLowerCase()}`;
-    };
-
-    const findAdjacent = async (orgId: string, field: 'start_date' | 'end_date', date: string) => {
-      const { data } = await supabase
-        .from('reservations')
-        .select('id, start_date, end_date, family_group, host_assignments, organization_id')
-        .eq('organization_id', orgId)
-        .eq(field, date)
-        .eq('status', 'confirmed');
-      return data || [];
-    };
-
-    // Is the same host already at the cabin the day this reservation starts?
-    const isContinuation = async (reservation: any) => {
-      const key = primaryHostKey(reservation);
-      const prior = await findAdjacent(reservation.organization_id, 'end_date', reservation.start_date);
-      return prior.some((o: any) => o.id !== reservation.id && primaryHostKey(o) === key);
-    };
-
-    // Does the same host stay on past this reservation's end date?
-    const hasNextStay = async (reservation: any) => {
-      const key = primaryHostKey(reservation);
-      const next = await findAdjacent(reservation.organization_id, 'start_date', reservation.end_date);
-      return next.some((o: any) => o.id !== reservation.id && primaryHostKey(o) === key);
-    };
-
-    // Walk forward through back-to-back stays by the same host for the true final end date
-    const chainedEndDate = async (reservation: any) => {
-      const key = primaryHostKey(reservation);
-      let end = reservation.end_date;
-      const seen = new Set<string>([reservation.id]);
-      for (let i = 0; i < 52; i++) {
-        const candidates = await findAdjacent(reservation.organization_id, 'start_date', end);
-        const next = candidates.find((o: any) => !seen.has(o.id) && primaryHostKey(o) === key);
-        if (!next) break;
-        seen.add(next.id);
-        end = next.end_date;
+    // Cache complete scoped history so an unassigned week cannot hide a later host handoff.
+    const stayCache = new Map<string, any[]>();
+    const getOrganizationStays = async (orgId: string) => {
+      const cached = stayCache.get(orgId);
+      if (cached) return cached;
+      const stays: any[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await supabase
+          .from('reservations')
+          .select('id, start_date, end_date, family_group, host_assignments, organization_id, status, transfer_type')
+          .eq('organization_id', orgId)
+          .eq('status', 'confirmed')
+          .order('id')
+          .range(offset, offset + 999);
+        if (error) throw error; // Failed lookahead must not send a misleading reminder.
+        stays.push(...(data || []).filter(isActiveVisitReservation));
+        if (!data || data.length < 1000) break;
       }
-      return end;
+      stayCache.set(orgId, stays);
+      return stays;
     };
+
+    const isContinuation = async (reservation: any) =>
+      isContinuationOfPreviousStay(reservation,
+        await getOrganizationStays(reservation.organization_id));
+
+    const hasNextStay = async (reservation: any) =>
+      hasConsecutiveNextStay(reservation,
+        await getOrganizationStays(reservation.organization_id));
+
+    const chainedEndDate = async (reservation: any) =>
+      getChainedEndDate(reservation, await getOrganizationStays(reservation.organization_id));
 
     // Helper: fall back to host assignment contacts when the group lead has no email
     const getReservationContact = async (reservation: any) => {
@@ -176,7 +158,7 @@ const handler = async (req: Request): Promise<Response> => {
         // Query reservations for the target date from this specific organization
         const { data: reservations, error } = await supabase
           .from('reservations')
-          .select('id, start_date, end_date, family_group, host_assignments, organization_id')
+          .select('id, start_date, end_date, family_group, host_assignments, organization_id, status, transfer_type')
           .eq('start_date', targetDateString)
           .eq('status', 'confirmed')
           .eq('organization_id', org.id);
@@ -190,13 +172,14 @@ const handler = async (req: Request): Promise<Response> => {
         
         // Send reminder notifications
         for (const reservation of reservations || []) {
+          if (!isActiveVisitReservation(reservation)) continue;
           const contact = await getReservationContact(reservation);
           if (!contact?.email) {
             console.log(`Skipping reservation ${reservation.id} - no contact email found`);
             continue;
           }
           if (await isContinuation(reservation)) {
-            console.log(`Skipping arrival reminder for ${reservation.id} - same host is already at the cabin (continuous stay)`);
+            console.log(`Skipping arrival reminder for ${reservation.id} - family occupancy continues (no host handoff)`);
             continue;
           }
           const trueEndDate = await chainedEndDate(reservation);
@@ -256,7 +239,7 @@ const handler = async (req: Request): Promise<Response> => {
 
         const { data: reservations, error: resError } = await supabase
           .from('reservations')
-          .select('id, start_date, end_date, family_group, host_assignments, organization_id')
+          .select('id, start_date, end_date, family_group, host_assignments, organization_id, status, transfer_type')
           .eq('end_date', targetDateString)
           .eq('status', 'confirmed')
           .eq('organization_id', org.id);
@@ -267,6 +250,7 @@ const handler = async (req: Request): Promise<Response> => {
         }
 
         for (const reservation of reservations || []) {
+          if (!isActiveVisitReservation(reservation)) continue;
           const contact = await getReservationContact(reservation);
           const email = contact?.email;
           if (!email) {
@@ -276,7 +260,7 @@ const handler = async (req: Request): Promise<Response> => {
           const fg = { lead_name: contact?.name };
 
           if (await hasNextStay(reservation)) {
-            console.log(`Skipping departure reminder for ${reservation.id} - same host continues into the next stay`);
+            console.log(`Skipping departure reminder for ${reservation.id} - family occupancy continues into the next stay`);
             continue;
           }
 

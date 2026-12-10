@@ -10,6 +10,7 @@
 
 
 ## Open
+- [x] Tighten back-to-back reminders and Departure Checklist using shared read-only visit detection (v2.6.2); 20 focused safeguards and all 148 regression tests pass. Scheduled reminder flow verified with isolated sample stays; function deployed without sending test alerts. Signed-in Departure Checklist remains unverified because external Supabase cannot provide a test session.
 - [x] Log incoming access-code requests and add supervisor-only status/notes tracking to the Access Codes tab (v2.6.0); notification function deployed, 12 tests pass. Public form checked at desktop/mobile sizes with simulated save; signed-in supervisor list unavailable on external Supabase. Earlier email-only requests are not backfilled.
 - [x] Connect Start a New Cabin to an existing-code/request-code chooser on the welcome and sign-in screens (v2.5.1); preserve existing sign-up and request handling.
 - [x] Remove the role and family-group labels from the Financial Dashboard header (v2.4.7); the "View as" banner remains the indicator. No access, tab, or record-scoping changes.
