@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "run_id": "01a289f2-c986-7d21-a190-1dc0048e774a",
+  "refreshed_at": "2026-12-18T16:20:16.788631509Z",
+  "nudged_at": "2026-12-18T16:08:44.896Z",
+  "period": "December 11 to December 18, 2026",
+  "window": {
+    "from": "2026-12-11",
+    "to": "2026-12-18",
+    "visits": 13
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "invite-another-cabin-group",
+      "lane": "reach",
+      "title": "Invite one more cabin-sharing group to start their own cabin",
+      "status": "open",
+      "problem": "Few families sharing a cabin reach CabinBuddy yet",
+      "cause": "CabinBuddy has no way yet to reach other groups who share a cabin, beyond the welcome screen's Start a New Cabin choice.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Invite a cabin group",
+      "change": "Send one family you know who shares a cabin a personal note with an access code, so they can start their cabin.",
+      "message": "I want to bring one more group that shares a family cabin onto CabinBuddy. Help me write a short personal note I can send to someone I know, explaining how turns and stays work in CabinBuddy and how to use Start a New Cabin with an access code. Ask me who I'm writing to and what our own family likes most about the app. This is step invite-another-cabin-group in .lovable/north-star/next-steps.json.",
+      "context": "Pages visited: home 7, calendar 4, login 3, home dashboard 2, join 2. The app is live for everyone at cabinbuddy.org. New cabins need an access code; requests are tracked under Supervisor > Access Codes. No marketing plan is saved yet. Use the marketing skill for the outreach note; do no research and change no app code."
+    },
+    {
+      "id": "fix-overlapping-selection-turns",
+      "lane": "polish",
+      "title": "Stop selection turns from overlapping and save each family's pick counts",
+      "status": "open",
+      "problem": "Families can't trust whose selection turn it is when windows overlap",
+      "cause": "The Season Readiness card flagged turn windows that overlap for three pairs of families and pick counts saved as zero for all six families, so one family could be shown another's turn.",
+      "kind": "change",
+      "source": "code",
+      "cta": "Fix overlapping turn windows",
+      "change": "Make the yearly season setup give each family its own turn window and saved pick counts, so every family gets a fair turn.",
+      "message": "The Season Readiness card on Reservation Setup flagged that selection turn windows overlap (Cook/Andrew, Andrew/Grandy, Grandy/Comeau) and that Round 1 and Round 2 pick counts are saved as 0 for all six families. Find why the season setup produced this and fix it so the next selection season starts with no overlapping turns and every family's pick counts saved. Never change existing reservations, completed turns or finished seasons; prepare any database change as SQL for me to run and approve. This is step fix-overlapping-selection-turns in .lovable/north-star/next-steps.json.",
+      "context": "both need a database change on the external Supabase that Richard runs and approves. The 2027 primary and secondary rounds are finished, and the app falls back to default allowances of 2 and 1 when saved counts are 0. Tests run with bun test."
+    }
+  ]
+}
