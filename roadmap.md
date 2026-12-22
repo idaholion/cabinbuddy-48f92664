@@ -11,6 +11,7 @@
 
 ## Open
 - [x] Guided onboarding home and CB tour (v2.7.0): one topic at a time, plain-language CB advice, existing settings links, and optional family/rules/checklist follow-ups. Desktop/mobile presentation, topic navigation, tour completion/skip/Escape, focus return, and form-link destinations checked with isolated sample cabin details; no live records or alerts changed.
+- [x] Public capability overview (v2.8.0): Explore Features opens a full page with 20 managed family/admin features, CB preview, and new-cabin choices; desktop/mobile navigation checked without account changes.
 - [ ] Richard to test the full new-account onboarding journey and access-code consumption; external Supabase cannot provide a signed-in test session. Broader individual-form simplification awaits scope choice.
 - [x] Tighten back-to-back reminders and Departure Checklist using shared read-only visit detection (v2.6.2); 20 focused safeguards and all 148 regression tests pass. Scheduled reminder flow verified with isolated sample stays; function deployed without sending test alerts. Signed-in Departure Checklist remains unverified because external Supabase cannot provide a test session.
 - [x] Log incoming access-code requests and add supervisor-only status/notes tracking to the Access Codes tab (v2.6.0); notification function deployed, 12 tests pass. Public form checked at desktop/mobile sizes with simulated save; signed-in supervisor list unavailable on external Supabase. Earlier email-only requests are not backfilled.

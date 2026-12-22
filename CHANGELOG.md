@@ -7,6 +7,11 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.8.0] - 2026-12-22
+### Added
+- Explore Features now opens a full public page describing CabinBuddy's long-term family and administrator capabilities
+- Visitors can move between the feature page, CB guide preview, and Start a New Cabin without creating an account or changing settings
+
 ## [2.7.1] - 2026-12-22
 ### Fixed
 - Preview CB Guide is now available directly on the public welcome screen; the tour changes no settings and requires no account

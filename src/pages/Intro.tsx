@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles, X } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { DefaultFeatureShowcase } from "@/components/DefaultFeatureShowcase";
 import { StartNewCabinDialog } from "@/components/StartNewCabinDialog";
 import { CBOnboardingGuide } from "@/components/CBOnboardingGuide";
 
@@ -13,7 +12,6 @@ const Intro = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
-  const [showFeatures, setShowFeatures] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
 
@@ -92,12 +90,14 @@ const Intro = () => {
           {/* Feature and onboarding previews */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button
-              onClick={() => setShowFeatures(!showFeatures)}
+              asChild
               variant="outline"
               className="bg-gradient-to-r from-blue-500 to-purple-600 text-white border-0 hover:from-blue-600 hover:to-purple-700 backdrop-blur-sm px-6 py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
             >
-              {showFeatures ? 'Hide Features' : '✨ Explore Features'}
-              <ArrowRight className="ml-2 h-5 w-5" />
+              <Link to="/explore-features">
+                ✨ Explore Features
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Link>
             </Button>
             <Button
               onClick={() => setShowGuide(true)}
@@ -112,37 +112,6 @@ const Intro = () => {
         </div>
       </div>
 
-      {/* Features Overlay */}
-      {showFeatures && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-background rounded-2xl shadow-2xl max-w-6xl max-h-[90vh] w-full overflow-hidden animate-scale-in">
-            {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-primary/5 to-primary/10">
-              <div>
-                <h2 className="text-3xl font-bold text-foreground mb-2">
-                  CabinBuddy Features
-                </h2>
-                <p className="text-muted-foreground">
-                  Everything you need to manage your family cabin
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowFeatures(false)}
-                className="text-muted-foreground hover:text-foreground p-2"
-              >
-                <X className="h-6 w-6" />
-              </Button>
-            </div>
-
-            {/* Content */}
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
-              <DefaultFeatureShowcase />
-            </div>
-          </div>
-        </div>
-      )}
       <StartNewCabinDialog open={startOpen} onOpenChange={setStartOpen} />
       {showGuide && (
         <CBOnboardingGuide

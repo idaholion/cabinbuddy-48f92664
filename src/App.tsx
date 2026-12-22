@@ -22,6 +22,7 @@ import { NetworkStatusProvider } from '@/components/NetworkStatusProvider';
 
 // Eager load frequently used pages
 import Intro from "./pages/Intro";
+import PublicFeatures from "./pages/PublicFeatures";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Login from "./pages/Login";
@@ -121,6 +122,7 @@ const AppContent = () => {
       <GuestAccessProvider>
         <Routes>
         <Route path="/" element={<Intro />} />
+        <Route path="/explore-features" element={<PublicFeatures />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
