@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
+import { visibleFeaturesByCategory } from "@/lib/feature-visibility";
 import { useOrganization } from "@/hooks/useOrganization";
 
 export interface Feature {
@@ -136,8 +137,7 @@ export const useFeatures = () => {
     fetchFeatures();
   }, [currentOrganization?.id]);
 
-  const hostFeatures = features.filter(f => f.category === 'host');
-  const adminFeatures = features.filter(f => f.category === 'admin');
+  const { hostFeatures, adminFeatures } = visibleFeaturesByCategory(features);
 
   return {
     features,

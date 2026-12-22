@@ -18,7 +18,9 @@ export interface VisibleFeaturesByCategory<T> {
 export function visibleFeaturesByCategory<T extends VisibilityFeature>(
   features: readonly T[]
 ): VisibleFeaturesByCategory<T> {
-  const active = features.filter((feature) => feature.is_active);
+  // Guest Access is deliberately withheld during supervisor-only development,
+  // even if the managed feature row was previously switched on.
+  const active = features.filter((feature) => feature.is_active && feature.feature_key !== 'guest_access');
 
   return {
     hostFeatures: active.filter((feature) => feature.category === 'host'),

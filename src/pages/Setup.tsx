@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useOrganization } from "@/hooks/useOrganization";
 import { useOrgAdmin } from "@/hooks/useOrgAdmin";
 import { useCBOnboarding } from "@/hooks/useCBOnboarding";
@@ -9,6 +11,14 @@ import { CabinSetupJourney } from "@/components/CabinSetupJourney";
 const Setup = () => {
   const { organization } = useOrganization();
   const { isAdmin } = useOrgAdmin();
+  const { data: isSupervisor } = useQuery({
+    queryKey: ['guest-access-supervisor'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('is_supervisor');
+      if (error) throw error;
+      return data === true;
+    },
+  });
   const { shouldShowGuide, completeGuide, skipGuide, resetGuide } = useCBOnboarding();
 
   return (
@@ -18,7 +28,7 @@ const Setup = () => {
         key={organization?.id ?? "new-cabin"}
         cabinName={organization?.name}
         onShowGuide={resetGuide}
-        guestSettings={organization?.id ? <GuestAccessSettings key={organization.id} organizationId={organization.id} /> : undefined}
+        guestSettings={isSupervisor === true && organization?.id ? <GuestAccessSettings key={organization.id} organizationId={organization.id} /> : undefined}
         financialSettings={isAdmin ? <OrganizationFinancialSettings /> : undefined}
       />
     </>

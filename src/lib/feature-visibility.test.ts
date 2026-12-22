@@ -35,16 +35,13 @@ test("hidden features never appear in the public feature lists", () => {
   expect(adminFeatures.map((f) => f.feature_key)).toEqual(["financial_tracking"]);
 });
 
-test("a feature turned back on reappears in its own category", () => {
+test("Guest Access remains hidden even when its managed flag is on", () => {
   const restored = features.map((f) =>
     f.feature_key === "guest_access" ? { ...f, is_active: true } : f
   );
 
   const { hostFeatures, adminFeatures } = visibleFeaturesByCategory(restored);
 
-  expect(hostFeatures.map((f) => f.feature_key)).toEqual([
-    "calendar_management",
-    "guest_access",
-  ]);
+  expect(hostFeatures.map((f) => f.feature_key)).toEqual(["calendar_management"]);
   expect(adminFeatures.map((f) => f.feature_key)).toEqual(["financial_tracking"]);
 });

@@ -15,9 +15,9 @@ export const GuestAccessSettings = ({ organizationId }: GuestAccessSettingsProps
   const queryClient = useQueryClient();
   const key = ['admin-guest-link', organizationId];
   const permission = useQuery({
-    queryKey: ['can-manage-guest-links', organizationId],
+    queryKey: ['guest-access-supervisor'],
     queryFn: async () => {
-      const result = await (supabase as any).rpc('can_manage_guest_links', { org_id: organizationId });
+      const result = await supabase.rpc('is_supervisor');
       if (result.error) throw result.error;
       return result.data === true;
     },
@@ -47,9 +47,7 @@ export const GuestAccessSettings = ({ organizationId }: GuestAccessSettingsProps
     },
     onError: () => toast.error('Unable to update guest access. Check your administrator access and required guest-link update.'),
   });
-  if (permission.isLoading) return <p>Checking administrator access...</p>;
-  if (permission.error) return <p role="alert">Guest link settings require the accompanying Supabase update.</p>;
-  if (!permission.data) return <p>Only this cabin's administrator can manage guest links.</p>;
+  if (permission.isLoading || permission.error || !permission.data) return null;
   if (isLoading) return <p>Loading guest link settings...</p>;
   if (error) return <p role="alert">Guest link settings are unavailable. The required guest-link update must be installed in Supabase, and only this cabin's administrator can use these controls.</p>;
   return <section className="space-y-4" aria-label="Guest Access controls">

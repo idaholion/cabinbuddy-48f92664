@@ -7,6 +7,10 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.9.1] - 2026-12-22
+### Changed
+- Guest Access stays hidden from members, cabin administrators, and public feature lists while it is being refined; only supervisors see the preview controls
+
 ## [2.9.0] - 2026-12-22
 ### Added
 - Cabin Account Setup offers administrator-only expiring guest links with replacement and revocation controls
