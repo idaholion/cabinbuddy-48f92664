@@ -7,6 +7,12 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.7.0] - 2026-12-22
+### Changed
+- Cabin Account Setup now explains one topic at a time with CB's advice, clear links to existing settings, and optional family/rules/checklist follow-ups
+- CB's introductory tour uses the same setup topics, supports keyboard navigation and small screens, and clearly distinguishes touring from saving settings
+- Advanced financial access settings remain available to administrators without crowding the initial setup journey
+
 ## [2.6.2] - 2026-12-10
 ### Fixed
 - Back-to-back stays with an unassigned host now avoid mid-visit arrival and departure reminders; explicitly different hosts still get normal handoff reminders

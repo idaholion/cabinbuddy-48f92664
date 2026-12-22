@@ -1,0 +1,43 @@
+// Read-only guidance: browsing a topic never saves settings or completes setup.
+export const CABIN_SETUP_STEPS = [
+  {
+    title: "Your cabin & key people",
+    shortTitle: "Cabin details",
+    description: "Start with your cabin's name, the people who help manage it, and the families who share it.",
+    prepare: ["Your cabin and organization names", "Administrator, treasurer, and calendar keeper contact details", "Family group names and their group leads"],
+    explanation: "The administrator manages cabin settings. The treasurer handles finances. The calendar keeper manages scheduling and reminders. One person can fill more than one role.",
+    tip: "Your access code is for starting a new cabin. Your cabin's invitation code is what family members use to join it later.",
+    route: "/family-setup?mode=create",
+    action: "Open Cabin Details",
+  },
+  {
+    title: "Use fees & payments",
+    shortTitle: "Use fees",
+    description: "Choose how your cabin shares costs and tell members how to pay.",
+    prepare: ["Your use fee method and amount, or No Use Fee", "Any cleaning or other applicable fees", "Payment methods and instructions for members"],
+    explanation: "Use fees are what members pay for staying at the cabin. Choose the method that fits your family, including No Use Fee if you don't charge for stays.",
+    tip: "Review the payment instructions from a member's point of view: who should they pay, and how? You can adjust these settings later.",
+    route: "/use-fee-setup",
+    action: "Open Use Fee Setup",
+  },
+  {
+    title: "How families book",
+    shortTitle: "Reservations",
+    description: "Choose a scheduling method that matches the way your families already share the cabin.",
+    prepare: ["Rotation, fixed weeks, or calendar keeper-managed bookings", "Family order if you use a rotation", "Selection dates and booking limits that fit your cabin"],
+    explanation: "Rotation gives families turns to choose dates. Fixed weeks assigns recurring weeks. Manual scheduling lets the calendar keeper manage reservations.",
+    tip: "For an existing cabin, review the current season before changing rules. This guide never resets turns or changes reservations.",
+    route: "/reservation-setup",
+    action: "Open Reservation Setup",
+  },
+  {
+    title: "Reminders & communication",
+    shortTitle: "Reminders",
+    description: "Review the messages families may receive and the reminders that matter to your cabin.",
+    prepare: ["Arrival and departure reminder wording", "Selection-turn messages if you use rotation", "Notification preferences and delivery history"],
+    explanation: "The calendar keeper's contact details are not proof that reminders are ready. Review the actual settings and message wording before inviting families.",
+    tip: "Opening this guide does not send email or text messages. Review cabin-specific names, dates, and instructions in your templates.",
+    route: "/calendar-keeper-management",
+    action: "Open Notification Management",
+  },
+] as const;
