@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Sparkles, X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { DefaultFeatureShowcase } from "@/components/DefaultFeatureShowcase";
 import { StartNewCabinDialog } from "@/components/StartNewCabinDialog";
+import { CBOnboardingGuide } from "@/components/CBOnboardingGuide";
 
 const Intro = () => {
   console.log('🚀 Intro component loaded - JavaScript is working');
@@ -14,6 +15,7 @@ const Intro = () => {
   const { user } = useAuth();
   const [showFeatures, setShowFeatures] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
 
   // Debug logging
   console.log('🏠 Intro page loading:', {
@@ -87,15 +89,26 @@ const Intro = () => {
               Start a New Cabin
             </Button>
           </div>
-          {/* Features CTA */}
-          <Button
-            onClick={() => setShowFeatures(!showFeatures)}
-            variant="outline"
-            className="bg-gradient-to-r from-blue-500 to-purple-600 text-white border-0 hover:from-blue-600 hover:to-purple-700 backdrop-blur-sm px-6 py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-          >
-            {showFeatures ? 'Hide Features' : '✨ Explore Features'}
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
+          {/* Feature and onboarding previews */}
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Button
+              onClick={() => setShowFeatures(!showFeatures)}
+              variant="outline"
+              className="bg-gradient-to-r from-blue-500 to-purple-600 text-white border-0 hover:from-blue-600 hover:to-purple-700 backdrop-blur-sm px-6 py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+            >
+              {showFeatures ? 'Hide Features' : '✨ Explore Features'}
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+            <Button
+              onClick={() => setShowGuide(true)}
+              size="lg"
+              variant="outline"
+              className="bg-white text-black border-white hover:bg-gray-100 px-6 text-lg font-semibold"
+            >
+              <Sparkles className="mr-2 h-5 w-5" />
+              Preview CB Guide
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -131,6 +144,13 @@ const Intro = () => {
         </div>
       )}
       <StartNewCabinDialog open={startOpen} onOpenChange={setStartOpen} />
+      {showGuide && (
+        <CBOnboardingGuide
+          onComplete={() => setShowGuide(false)}
+          onSkip={() => setShowGuide(false)}
+          completionLabel="Finish Preview"
+        />
+      )}
     </div>
   );
 };

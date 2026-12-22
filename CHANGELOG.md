@@ -7,6 +7,10 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.7.1] - 2026-12-22
+### Fixed
+- Preview CB Guide is now available directly on the public welcome screen; the tour changes no settings and requires no account
+
 ## [2.7.0] - 2026-12-22
 ### Changed
 - Cabin Account Setup now explains one topic at a time with CB's advice, clear links to existing settings, and optional family/rules/checklist follow-ups

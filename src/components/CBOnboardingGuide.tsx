@@ -8,6 +8,7 @@ import { CABIN_SETUP_STEPS } from "@/lib/cabin-setup-steps";
 interface CBOnboardingGuideProps {
   onComplete: () => void;
   onSkip: () => void;
+  completionLabel?: string;
 }
 
 const STEPS = [
@@ -31,7 +32,7 @@ const STEPS = [
   },
 ];
 
-export const CBOnboardingGuide = ({ onComplete, onSkip }: CBOnboardingGuideProps) => {
+export const CBOnboardingGuide = ({ onComplete, onSkip, completionLabel = "Open Setup Guide" }: CBOnboardingGuideProps) => {
   const returnFocusTo = useRef(document.activeElement);
   const [currentStep, setCurrentStep] = useState(0);
   const step = STEPS[currentStep];
@@ -70,7 +71,7 @@ export const CBOnboardingGuide = ({ onComplete, onSkip }: CBOnboardingGuideProps
         </div>
         <div className="flex items-center justify-between gap-3">
           <Button variant="ghost" disabled={currentStep === 0} onClick={() => setCurrentStep(currentStep - 1)}><ChevronLeft className="mr-1 h-4 w-4" />Back</Button>
-          <Button onClick={() => isLastStep ? onComplete() : setCurrentStep(currentStep + 1)}>{isLastStep ? "Open Setup Guide" : currentStep === 0 ? "Let's Go!" : "Next"}{!isLastStep && <ChevronRight className="ml-1 h-4 w-4" />}</Button>
+          <Button onClick={() => isLastStep ? onComplete() : setCurrentStep(currentStep + 1)}>{isLastStep ? completionLabel : currentStep === 0 ? "Let's Go!" : "Next"}{!isLastStep && <ChevronRight className="ml-1 h-4 w-4" />}</Button>
         </div>
         <Button variant="link" className="text-muted-foreground" onClick={onSkip}>Skip tour</Button>
       </DialogContent>
