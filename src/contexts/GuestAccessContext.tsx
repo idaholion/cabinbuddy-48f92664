@@ -45,37 +45,13 @@ export const GuestAccessProvider = ({ children }: GuestAccessProviderProps) => {
   const validateGuestAccess = async (orgId: string, token: string): Promise<boolean> => {
     setIsValidating(true);
     try {
-      // Call the validate_guest_access function
-      const { data, error } = await supabase.rpc('validate_guest_access', {
-        org_id: orgId,
-        token: token
-      });
-
-      if (error) {
-        console.error('Guest access validation error:', error);
-        toast.error('Invalid or expired guest access link');
-        return false;
-      }
-
-      if (data) {
-        // Use safe guest access function to get organization details
-        const { data: orgData, error: orgError } = await supabase.rpc('get_safe_guest_organization_info', {
-          org_id: orgId
-        });
-
-        if (orgError || !orgData || orgData.length === 0) {
-          toast.error('Organization not found');
-          return false;
-        }
-
-        const org = orgData[0];
-        setGuestOrganization(org);
-        setIsGuestMode(true);
-        toast.success(`Welcome to ${org.name}! You're viewing in preview mode.`);
-        return true;
-      }
-
-      return false;
+      setIsGuestMode(false);
+      setGuestOrganization(null);
+      const { data, error } = await (supabase as any).rpc('get_guest_cabin_preview', { org_id: orgId, token });
+      if (error || !data) return false;
+      setGuestOrganization(data);
+      setIsGuestMode(true);
+      return true;
     } catch (error) {
       console.error('Guest access validation failed:', error);
       toast.error('Failed to validate guest access');
@@ -95,19 +71,6 @@ export const GuestAccessProvider = ({ children }: GuestAccessProviderProps) => {
     }
     toast.info('Exited preview mode');
   };
-
-  // Check for guest access parameters in URL - only if location is available
-  useEffect(() => {
-    if (!location) return;
-    
-    const searchParams = new URLSearchParams(location.search);
-    const token = searchParams.get('token');
-    const orgId = searchParams.get('org');
-
-    if (token && orgId && !isGuestMode) {
-      validateGuestAccess(orgId, token);
-    }
-  }, [location?.search, isGuestMode]);
 
   const value = {
     isGuestMode,

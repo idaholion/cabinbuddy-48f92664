@@ -9,9 +9,10 @@ interface CabinSetupJourneyProps {
   cabinName?: string;
   onShowGuide: () => void;
   financialSettings?: React.ReactNode;
+  guestSettings?: React.ReactNode;
 }
 
-export const CabinSetupJourney = ({ cabinName, onShowGuide, financialSettings }: CabinSetupJourneyProps) => {
+export const CabinSetupJourney = ({ cabinName, onShowGuide, financialSettings, guestSettings }: CabinSetupJourneyProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedStep = Number(searchParams.get("topic") ?? "1");
   const activeStep = Number.isInteger(requestedStep) && requestedStep >= 1 && requestedStep <= CABIN_SETUP_STEPS.length ? requestedStep - 1 : 0;
@@ -91,6 +92,7 @@ export const CabinSetupJourney = ({ cabinName, onShowGuide, financialSettings }:
           </CardContent>
         </Card>
 
+        {guestSettings && <details className="rounded-xl border bg-card p-5"><summary className="cursor-pointer font-medium">Guest Access — cabin administrators</summary><div className="mt-4">{guestSettings}</div></details>}
         {financialSettings && <details className="rounded-xl border bg-card p-5"><summary className="cursor-pointer font-medium"><Shield className="mr-2 inline h-4 w-4 text-primary" />Advanced: Financial Access Settings</summary><div className="mt-4"><p className="mb-4 text-sm text-muted-foreground">Choose who can see the financial dashboard and expense information.</p>{financialSettings}</div></details>}
       </div>
     </div>

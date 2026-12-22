@@ -40,3 +40,5 @@
 - The Master Template org is a normal organization flagged `is_template_source`; supervisors reach it through ordinary admin membership and the org switcher, and `MasterTemplateBanner` marks it in the layout, so no special access paths exist.
 
 - New organizations are created only through `create_organization_with_user_link`, which requires and consumes a valid access code unless the caller is a supervisor; direct inserts into organizations are supervisor-only so no signed-in member can start a cabin without a code.
+
+- Guest links use token-checked limited snapshots and hashed stored tokens; administrator create/revoke RPCs check exact cabin admin membership, never broad financial/calendar roles, so links grant no member or booking access.

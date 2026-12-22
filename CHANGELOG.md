@@ -7,6 +7,11 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.9.0] - 2026-12-22
+### Added
+- Cabin Account Setup offers administrator-only expiring guest links with replacement and revocation controls
+- Guests receive a limited read-only overview, not member information or booking access; secure token-checked reads require the accompanying Supabase SQL update
+
 ## [2.8.1] - 2026-12-22
 ### Fixed
 - The public feature list no longer advertises Guest Access, which members cannot turn on today; the entry can be switched back on from the feature admin screen

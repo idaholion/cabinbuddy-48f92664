@@ -10,6 +10,8 @@
 
 
 ## Open
+- [x] Add Guest Access controls to Cabin Account Setup and a limited token-checked guest overview; no guest bookings or contact/financial information.
+- [ ] Richard to run 2026-12-22_secure_admin_guest_links SQL, then verify create/copy/replace/revoke as a cabin admin; external Supabase cannot provide a signed-in test session. The SQL restores the public feature card.
 - [x] Guided onboarding home and CB tour (v2.7.0): one topic at a time, plain-language CB advice, existing settings links, and optional family/rules/checklist follow-ups. Desktop/mobile presentation, topic navigation, tour completion/skip/Escape, focus return, and form-link destinations checked with isolated sample cabin details; no live records or alerts changed.
 - [x] Public capability overview (v2.8.0): Explore Features opens a full page with 20 managed family/admin features, CB preview, and new-cabin choices; desktop/mobile navigation checked without account changes.
 - [x] Stop advertising Guest Access in the public list (v2.8.1): public lists now honor the feature's active flag, and the guest_access row is hidden by SQL the user runs; the supervisor-only plumbing is untouched.

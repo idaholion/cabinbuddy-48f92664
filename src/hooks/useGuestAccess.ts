@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { secureUpdate, createOrganizationContext } from '@/lib/secure-queries';
 import { toast } from 'sonner';
 
 export const useGuestAccessManagement = () => {
@@ -57,9 +58,7 @@ export const useGuestAccessManagement = () => {
   const updateOrganizationAccessType = async (organizationId: string, accessType: 'private' | 'public_readonly' | 'demo') => {
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from('organizations')
-        .update({ access_type: accessType })
+      const { error } = await secureUpdate('organizations', { access_type: accessType }, createOrganizationContext(organizationId), { skipIsolation: true })
         .eq('id', organizationId);
 
       if (error) {
