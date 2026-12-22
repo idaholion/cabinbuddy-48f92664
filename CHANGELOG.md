@@ -7,6 +7,10 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.8.1] - 2026-12-22
+### Fixed
+- The public feature list no longer advertises Guest Access, which members cannot turn on today; the entry can be switched back on from the feature admin screen
+
 ## [2.8.0] - 2026-12-22
 ### Added
 - Explore Features now opens a full public page describing CabinBuddy's long-term family and administrator capabilities

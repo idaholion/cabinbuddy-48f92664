@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
+import { visibleFeaturesByCategory } from "@/lib/feature-visibility";
 
 export interface DefaultFeature {
   id: string;
@@ -116,8 +117,9 @@ export const useDefaultFeatures = () => {
     fetchFeatures();
   }, []);
 
-  const hostFeatures = features.filter(f => f.category === 'host');
-  const adminFeatures = features.filter(f => f.category === 'admin');
+  // Public lists show only capabilities that are turned on; the feature
+  // admin screen still receives the full list so a hidden entry can return.
+  const { hostFeatures, adminFeatures } = visibleFeaturesByCategory(features);
 
   return {
     features,
