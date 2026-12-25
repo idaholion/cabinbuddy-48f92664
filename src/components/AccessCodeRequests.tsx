@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import { ClipboardList, RefreshCw, Save } from 'lucide-react';
+import { ClipboardList, RefreshCw, Save, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,8 +9,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SupervisorMessageComposer } from '@/components/SupervisorMessageComposer';
 import { createOrganizationContext, secureSelect, secureUpdate } from '@/lib/secure-queries';
-import { ACCESS_REQUEST_STATUSES, AccessRequestStatus, accessRequestStatusLabel, isPendingAccessRequest } from '@/lib/access-code-requests';
+import { ACCESS_REQUEST_STATUSES, AccessRequestStatus, accessRequestPhone, accessRequestStatusLabel, isPendingAccessRequest } from '@/lib/access-code-requests';
 
 interface AccessRequest {
   id: string;
@@ -34,6 +35,7 @@ export function AccessCodeRequests() {
   const [filter, setFilter] = useState('pending');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<AccessRequest | null>(null);
+  const [replyingTo, setReplyingTo] = useState<AccessRequest | null>(null);
   const [status, setStatus] = useState<AccessRequestStatus>('new');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
@@ -127,10 +129,13 @@ export function AccessCodeRequests() {
               {row.supervisor_notes && <p className="text-sm whitespace-pre-wrap break-words"><span className="font-medium">Private notes: </span>{row.supervisor_notes}</p>}
               {row.updated_at !== row.created_at && <p className="text-xs text-muted-foreground">Updated {format(new Date(row.updated_at), 'MMM d, yyyy h:mm a')}</p>}
             </div>
-            <Button variant="outline" className="shrink-0 self-start" onClick={() => {
+            <div className="flex shrink-0 flex-wrap gap-2 self-start">
+            <Button onClick={() => setReplyingTo(row)}><Send className="h-4 w-4 mr-2" />Reply</Button>
+            <Button variant="outline" onClick={() => {
               setSelected(row); setNotes(row.supervisor_notes || '');
               setStatus(row.status in ACCESS_REQUEST_STATUSES ? row.status as AccessRequestStatus : 'reviewed');
             }}>Review Request</Button>
+            </div>
           </div>
         ))}
       </div>}
@@ -157,6 +162,24 @@ export function AccessCodeRequests() {
             <Button variant="outline" disabled={saving} onClick={() => setSelected(null)}>Cancel</Button>
             <Button disabled={saving} onClick={save}><Save className="h-4 w-4 mr-2" />{saving ? 'Saving…' : 'Save Request'}</Button>
           </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!replyingTo} onOpenChange={open => { if (!open) setReplyingTo(null); }}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Reply to Request</DialogTitle>
+            <DialogDescription>
+              {replyingTo?.title.replace(/^Access code request:\s*/, '')}. Your message is added to this request's private notes.
+            </DialogDescription>
+          </DialogHeader>
+          {replyingTo && <SupervisorMessageComposer
+            key={replyingTo.id}
+            phone={accessRequestPhone(replyingTo.description)}
+            email={replyingTo.email || ''}
+            subject="Your CabinBuddy access request"
+            requestId={replyingTo.id}
+            onSent={() => { setReplyingTo(null); void load(); }}
+          />}
         </DialogContent>
       </Dialog>
     </section>

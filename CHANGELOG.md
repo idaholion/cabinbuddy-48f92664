@@ -7,6 +7,12 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.10.0] - 2026-12-25
+### Added
+- Supervisors can text or email any phone number or address from CabinBuddy, using the new Send Message tab or Reply on an incoming access-code request
+- Replies to an access-code request are added to its private notes
+- The access-code request form has an optional mobile phone field
+
 ## [2.9.1] - 2026-12-22
 ### Changed
 - Guest Access stays hidden from members, cabin administrators, and public feature lists while it is being refined; only supervisors see the preview controls

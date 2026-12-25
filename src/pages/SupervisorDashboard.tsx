@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Users, Building, Shield, Trash2, UserPlus, DollarSign, UserCheck, LogIn, MessageSquare, KeyRound } from 'lucide-react';
+import { Search, Users, Building, Shield, Trash2, UserPlus, DollarSign, UserCheck, LogIn, MessageSquare, KeyRound, Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { OrganizationDetail } from '@/components/OrganizationDetail';
@@ -27,6 +27,7 @@ import { SupervisorFeedbackInbox } from '@/components/SupervisorFeedbackInbox';
 import { SupervisorUserTools } from '@/components/SupervisorUserTools';
 import { NewUserExperiencePreview } from '@/components/NewUserExperiencePreview';
 import { AccessCodeRequests } from '@/components/AccessCodeRequests';
+import { SupervisorMessageComposer } from '@/components/SupervisorMessageComposer';
 
 export const SupervisorDashboard = () => {
   const { 
@@ -213,6 +214,10 @@ export const SupervisorDashboard = () => {
             <TabsTrigger value="cb-faq" className="text-base">CB Help</TabsTrigger>
             <TabsTrigger value="supervisors" className="text-base">Supervisors</TabsTrigger>
             <TabsTrigger value="access-codes" className="text-base">Access Codes</TabsTrigger>
+            <TabsTrigger value="send-message" className="text-base flex items-center gap-1">
+              <Send className="h-4 w-4" />
+              Send Message
+            </TabsTrigger>
             <TabsTrigger value="data-management" className="text-base">Data Management</TabsTrigger>
             <TabsTrigger value="user-tools" className="text-base flex items-center gap-1">
               <KeyRound className="h-4 w-4" />
@@ -425,6 +430,20 @@ export const SupervisorDashboard = () => {
                 <Button asChild>
                   <a href="/supervisor/access-codes">Open Access Code Manager</a>
                 </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="send-message">
+            <Card className="max-w-2xl">
+              <CardHeader>
+                <CardTitle>Send a Message</CardTitle>
+                <CardDescription className="text-base">
+                  Text or email anyone from CabinBuddy, even if they do not belong to a cabin. Only supervisors can do this.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <SupervisorMessageComposer />
               </CardContent>
             </Card>
           </TabsContent>

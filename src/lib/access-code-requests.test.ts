@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { isPendingAccessRequest } from './access-code-requests';
-import { validateAccessCodeRequest } from '../../supabase/functions/_shared/access-code-request';
+import { accessRequestPhone, isPendingAccessRequest } from './access-code-requests';
+import { accessRequestDescription, validateAccessCodeRequest } from '../../supabase/functions/_shared/access-code-request';
 
 describe('access-code request accounting', () => {
   test('new requests need a response', () => expect(isPendingAccessRequest('new')).toBe(true));
@@ -19,5 +19,11 @@ describe('access-code request accounting', () => {
   test('request details are normalized before storage', () => {
     expect(validateAccessCodeRequest({ name: ' Test Applicant ', email: ' TEST@example.com ', cabin: ' Test Cabin ', note: ' Five families ' }))
       .toEqual({ name: 'Test Applicant', email: 'test@example.com', cabin: 'Test Cabin', note: 'Five families' });
+  });
+  test('an optional mobile number is kept with the request for replies', () => {
+    const base = { name: 'Test Applicant', email: 'test@example.com', cabin: 'Test Cabin' };
+    expect(accessRequestPhone(accessRequestDescription(validateAccessCodeRequest({ ...base, phone: '801-555-0123' })))).toBe('+18015550123');
+    expect(accessRequestPhone(accessRequestDescription(validateAccessCodeRequest(base)))).toBe('');
+    expect(() => validateAccessCodeRequest({ ...base, phone: '555' })).toThrow('Invalid phone');
   });
 });

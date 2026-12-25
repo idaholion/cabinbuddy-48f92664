@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { normalizeMessagePhone } from "../../supabase/functions/_shared/direct-message";
 
 interface Props {
   open: boolean;
@@ -15,6 +16,7 @@ interface Props {
 export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [cabin, setCabin] = useState("");
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
@@ -24,7 +26,7 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
 
   const reset = () => {
     requestId.current = null;
-    setName(""); setEmail(""); setCabin(""); setNote(""); setSent(false); setError("");
+    setName(""); setEmail(""); setPhone(""); setCabin(""); setNote(""); setSent(false); setError("");
   };
 
   const handleOpenChange = (next: boolean) => {
@@ -35,6 +37,10 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sending) return;
+    if (phone.trim() && !normalizeMessagePhone(phone)) {
+      setError("Please enter a complete mobile number with area code, or leave it blank.");
+      return;
+    }
     setSending(true);
     setError("");
     requestId.current ??= crypto.randomUUID();
@@ -42,7 +48,7 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
       const { data, error: fnError } = await supabase.functions.invoke("send-feedback-notification", {
         body: {
           feedback_id: requestId.current,
-          access_request: { name: name.trim(), email: email.trim(), cabin: cabin.trim(), note: note.trim() },
+          access_request: { name: name.trim(), email: email.trim(), phone: phone.trim(), cabin: cabin.trim(), note: note.trim() },
           type: "supervisor_request",
           page: window.location.pathname,
         },
@@ -83,6 +89,11 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
             <div className="space-y-1">
               <Label htmlFor="req-email">Email</Label>
               <Input id="req-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={255} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="req-phone">Mobile phone (optional)</Label>
+              <Input id="req-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} aria-describedby="req-phone-help" />
+              <p id="req-phone-help" className="text-xs text-muted-foreground">If you add a number, you agree CabinBuddy may text you about this request.</p>
             </div>
             <div className="space-y-1">
               <Label htmlFor="req-cabin">Cabin or organization name</Label>
