@@ -11,7 +11,7 @@
 
 ## Open
 - [x] Supervisor direct messages (v2.10.0): text or email any typed phone/address from the Send Message tab or Reply on an access request; supervisor check enforced by the sender, visitors refused live, screens checked with sample data. No real message sent yet.
-- [ ] Older family message sender (`send-message`) accepts requests without a sign-in, including typed recipients; confirmed live 2026-12-25 with a no-recipient probe. Awaiting Richard's go-ahead to lock down without breaking scheduled announcements and invites.
+- [ ] Older family message sender (`send-message`) accepts requests without a sign-in, including typed recipients; confirmed live 2026-12-25 with a no-recipient probe. Richard chose Leave it for now on 2026-12-25; keep unchanged as an open security item. Any future lockdown needs renewed approval and must preserve scheduled announcements and invites.
 - [ ] Publish: the live site is still v2.5.3, so live access-code requests alert by email/text but are not saved to Incoming Requests.
 - [x] Add Guest Access controls to Cabin Account Setup and a limited token-checked guest overview; no guest bookings or contact/financial information.
 - [x] Keep Guest Access preview controls supervisor-only and omit Guest Access from public/member lists regardless of the managed active flag.
