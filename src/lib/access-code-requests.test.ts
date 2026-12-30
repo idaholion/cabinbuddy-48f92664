@@ -17,8 +17,15 @@ describe('access-code request accounting', () => {
     expect(() => validateAccessCodeRequest({ name: 'Test Applicant', email: 'test@example.com', cabin: ' ' })).toThrow('Invalid cabin');
   });
   test('request details are normalized before storage', () => {
-    expect(validateAccessCodeRequest({ name: ' Test Applicant ', email: ' TEST@example.com ', cabin: ' Test Cabin ', note: ' Five families ' }))
-      .toEqual({ name: 'Test Applicant', email: 'test@example.com', cabin: 'Test Cabin', note: 'Five families' });
+    expect(validateAccessCodeRequest({ name: ' Test Applicant ', email: ' TEST@example.com ', cabin: ' Test Cabin ', howHeard: ' Google ', note: ' Five families ' }))
+      .toEqual({ name: 'Test Applicant', email: 'test@example.com', cabin: 'Test Cabin', howHeard: 'Google', note: 'Five families' });
+  });
+  test('the referral answer is saved with the request details', () => {
+    const details = validateAccessCodeRequest({ name: 'Test Applicant', email: 'test@example.com', cabin: 'Test Cabin', howHeard: 'A friend' });
+    expect(accessRequestDescription(details)).toContain('How they found CabinBuddy: A friend');
+  });
+  test('older published forms without a referral answer still submit during rollout', () => {
+    expect(validateAccessCodeRequest({ name: 'Test Applicant', email: 'test@example.com', cabin: 'Test Cabin' }).howHeard).toBe('');
   });
   test('an optional mobile number is kept with the request for replies', () => {
     const base = { name: 'Test Applicant', email: 'test@example.com', cabin: 'Test Cabin' };

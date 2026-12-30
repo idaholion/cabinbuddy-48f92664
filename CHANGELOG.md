@@ -7,6 +7,10 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.10.2] - 2026-12-30
+### Added
+- Access-code requests now ask "How did you hear about us?" and include the answer in Incoming Requests and supervisor email alerts
+
 ## [2.10.1] - 2026-12-30
 ### Changed
 - Added a spam-folder reminder to the access-code request form and its confirmation screen

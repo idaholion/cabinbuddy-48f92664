@@ -18,6 +18,7 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [cabin, setCabin] = useState("");
+  const [howHeard, setHowHeard] = useState("");
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -26,7 +27,7 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
 
   const reset = () => {
     requestId.current = null;
-    setName(""); setEmail(""); setPhone(""); setCabin(""); setNote(""); setSent(false); setError("");
+    setName(""); setEmail(""); setPhone(""); setCabin(""); setHowHeard(""); setNote(""); setSent(false); setError("");
   };
 
   const handleOpenChange = (next: boolean) => {
@@ -48,7 +49,7 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
       const { data, error: fnError } = await supabase.functions.invoke("send-feedback-notification", {
         body: {
           feedback_id: requestId.current,
-          access_request: { name: name.trim(), email: email.trim(), phone: phone.trim(), cabin: cabin.trim(), note: note.trim() },
+          access_request: { name: name.trim(), email: email.trim(), phone: phone.trim(), cabin: cabin.trim(), howHeard: howHeard.trim(), note: note.trim() },
           type: "supervisor_request",
           page: window.location.pathname,
         },
@@ -101,6 +102,10 @@ export const RequestAccessCodeDialog = ({ open, onOpenChange }: Props) => {
             <div className="space-y-1">
               <Label htmlFor="req-cabin">Cabin or organization name</Label>
               <Input id="req-cabin" placeholder="e.g. Bear Lake Cabin" value={cabin} onChange={(e) => setCabin(e.target.value)} required maxLength={120} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="req-how-heard">How did you hear about us?</Label>
+              <Input id="req-how-heard" placeholder="e.g. Google, a friend, or social media" value={howHeard} onChange={(e) => setHowHeard(e.target.value)} required maxLength={200} />
             </div>
             <div className="space-y-1">
               <Label htmlFor="req-note">Anything else? (optional)</Label>

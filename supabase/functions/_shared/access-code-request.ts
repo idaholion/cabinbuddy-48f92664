@@ -5,6 +5,7 @@ export interface AccessCodeRequestInput {
   email: string;
   phone?: string;
   cabin: string;
+  howHeard: string;
   note: string;
 }
 
@@ -21,9 +22,10 @@ export function validateAccessCodeRequest(value: unknown): AccessCodeRequestInpu
   const typedPhone = read('phone', 30, false);
   const phone = typedPhone ? normalizeMessagePhone(typedPhone) : undefined;
   if (phone === null) throw new Error('Invalid phone');
-  return { name: read('name', 100), email, phone, cabin: read('cabin', 120), note: read('note', 1000, false) };
+  // Optional here so the older published form keeps working while the required field rolls out.
+  return { name: read('name', 100), email, phone, cabin: read('cabin', 120), howHeard: read('howHeard', 200, false), note: read('note', 1000, false) };
 }
 
 export function accessRequestDescription(input: AccessCodeRequestInput): string {
-  return [`Name: ${input.name}`, `Email: ${input.email}`, input.phone ? `Phone: ${input.phone}` : '', `Cabin / organization: ${input.cabin}`, input.note ? `Note: ${input.note}` : ''].filter(Boolean).join('\n');
+  return [`Name: ${input.name}`, `Email: ${input.email}`, input.phone ? `Phone: ${input.phone}` : '', `Cabin / organization: ${input.cabin}`, input.howHeard ? `How they found CabinBuddy: ${input.howHeard}` : '', input.note ? `Note: ${input.note}` : ''].filter(Boolean).join('\n');
 }
