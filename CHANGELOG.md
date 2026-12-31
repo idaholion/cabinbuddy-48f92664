@@ -7,6 +7,10 @@ Version format: Major.Minor.Patch
 
 The newest version at the top is the one shown at the bottom of the side menu.
 
+## [2.10.3] - 2026-12-31
+### Changed
+- The guided setup topic list now reads "What to decide before you start", and Cabin Details lists how many family groups will make up the cabin organization
+
 ## [2.10.2] - 2026-12-30
 ### Added
 - Access-code requests now ask "How did you hear about us?" and include the answer in Incoming Requests and supervisor email alerts

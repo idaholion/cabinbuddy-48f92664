@@ -59,7 +59,7 @@ export const CabinSetupJourney = ({ cabinName, onShowGuide, financialSettings, g
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
-                <h2 className="mb-3 font-semibold">What to have handy</h2>
+                <h2 className="mb-3 font-semibold">What to decide before you start</h2>
                 <ul className="space-y-3">
                   {step.prepare.map((item) => <li key={item} className="flex items-start gap-3 text-sm"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />{item}</li>)}
                 </ul>

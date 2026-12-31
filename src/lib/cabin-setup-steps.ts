@@ -4,7 +4,7 @@ export const CABIN_SETUP_STEPS = [
     title: "Your cabin & key people",
     shortTitle: "Cabin details",
     description: "Start with your cabin's name, the people who help manage it, and the families who share it.",
-    prepare: ["Your cabin and organization names", "Administrator, treasurer, and calendar keeper contact details", "Family group names and their group leads"],
+    prepare: ["Your cabin and organization names", "Administrator, treasurer, and calendar keeper contact details", "How many family groups will make up this cabin organization", "Family group names and their group leads"],
     explanation: "The administrator manages cabin settings. The treasurer handles finances. The calendar keeper manages scheduling and reminders. One person can fill more than one role.",
     tip: "Your access code is for starting a new cabin. Your cabin's invitation code is what family members use to join it later.",
     route: "/family-setup?mode=create",
