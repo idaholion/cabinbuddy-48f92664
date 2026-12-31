@@ -3,6 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Home, MessageSquare, Sparkles, U
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CABIN_SETUP_STEPS } from "@/lib/cabin-setup-steps";
+import { CabinDetailsExample } from "@/components/CabinDetailsExample";
 import { cn } from "@/lib/utils";
 
 interface CabinSetupJourneyProps {
@@ -65,7 +66,10 @@ export const CabinSetupJourney = ({ cabinName, onShowGuide, financialSettings, g
                 </ul>
               </div>
               <div className="rounded-lg bg-muted/60 p-4 text-sm leading-relaxed">{step.explanation}</div>
-              <Button asChild className="w-full sm:w-auto"><Link to={step.route}>{step.action}<ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button asChild className="w-full sm:w-auto"><Link to={step.route}>{step.action}<ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+                {activeStep === 0 && <CabinDetailsExample />}
+              </div>
               <p className="text-xs leading-relaxed text-muted-foreground">Save your choices on the settings page. Use Back to Setup to return here. Changing topics below only changes this guide—it doesn't save or mark anything complete.</p>
               <div className="flex items-center justify-between gap-3 border-t pt-4">
                 <Button variant="ghost" disabled={activeStep === 0} onClick={() => setActiveStep(activeStep - 1)}><ChevronLeft className="mr-1 h-4 w-4" />Previous topic</Button>

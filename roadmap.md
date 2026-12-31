@@ -10,6 +10,7 @@
 
 
 ## Open
+- [x] Cabin Details example (v2.11.0): a read-only "See an example" pop-up shows a made-up cabin, one person covering two roles, and three family groups; no cabin data or settings change.
 - [x] Guided setup wording (v2.10.3): topic list heading reads "What to decide before you start", and Cabin Details now lists how many family groups will make up the cabin organization. Copy-only change; no settings, records, or access changes.
 - [x] Supervisor direct messages (v2.10.0): text or email any typed phone/address from the Send Message tab or Reply on an access request; supervisor check enforced by the sender, visitors refused live, screens checked with sample data. No real message sent yet.
 - [ ] Older family message sender (`send-message`) accepts requests without a sign-in, including typed recipients; confirmed live 2026-12-25 with a no-recipient probe. Richard chose Leave it for now on 2026-12-25; keep unchanged as an open security item. Any future lockdown needs renewed approval and must preserve scheduled announcements and invites.
